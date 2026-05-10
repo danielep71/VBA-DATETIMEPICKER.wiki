@@ -1,0 +1,173 @@
+# 🧠 Manager and Events
+
+<p align="left">
+  <img alt="Class" src="https://img.shields.io/badge/class-cDatePickerManager-6f42c1">
+  <img alt="Events" src="https://img.shields.io/badge/events-Excel_Application-217346">
+  <img alt="Role" src="https://img.shields.io/badge/role-orchestration-blue">
+</p>
+
+`cDatePickerManager` is the controller that connects the Date / Time Picker to Excel's runtime context.
+
+---
+
+## 📌 Purpose
+
+<p align="left">
+  <img alt="Purpose" src="https://img.shields.io/badge/purpose-event_manager-217346">
+  <img alt="Scope" src="https://img.shields.io/badge/scope-Application_level-orange">
+</p>
+
+The manager exists because workbook-level or worksheet-level event code would be too fragmented for a reusable DatePicker component.
+
+The manager centralizes:
+
+- worksheet selection changes
+- worksheet value changes
+- workbook activation/deactivation
+- window activation/deactivation
+- save/print/close boundaries
+- stale UI cleanup
+- in-grid icon refresh
+- reentrancy protection
+
+---
+
+## 🔌 Event hook model
+
+<p align="left">
+  <img alt="Hook" src="https://img.shields.io/badge/hook-WithEvents_Application-217346">
+  <img alt="Risk" src="https://img.shields.io/badge/risk-EnableEvents_required-orange">
+</p>
+
+The manager stores a `WithEvents` reference to Excel Application. It can only receive callbacks when:
+
+```vb
+Application.EnableEvents = True
+```
+
+Recommended invariant:
+
+```text
+M_Picker_EnsureManager must ensure Application.EnableEvents = True
+```
+
+This avoids the dangerous condition where `gDP_Manager.Is_Hooked = True` but Excel events are globally disabled.
+
+---
+
+## 🧭 High-frequency selection policy
+
+<p align="left">
+  <img alt="Policy" src="https://img.shields.io/badge/policy-high_frequency-217346">
+  <img alt="Icon" src="https://img.shields.io/badge/icon-hide_move_reuse-blue">
+</p>
+
+Selection changes can fire often. The manager should avoid expensive work whenever possible.
+
+Grid icon policy:
+
+```text
+Eligible cell      → M_GridIcon_ShowOrMove
+Non-eligible cell  → M_GridIcon_Hide
+Feature disabled   → M_GridIcon_Remove
+Hard boundary      → M_GridIcon_PurgeAll
+```
+
+This reduces flicker and avoids repeatedly deleting/recreating worksheet shapes.
+
+---
+
+## 🔁 Reentrancy guard
+
+<p align="left">
+  <img alt="Safety" src="https://img.shields.io/badge/safety-reentrancy_guard-217346">
+  <img alt="State" src="https://img.shields.io/badge/state-Is_Busy-blue">
+</p>
+
+The manager uses a busy-state guard to avoid nested event handling. This matters because Excel events can cascade:
+
+```text
+Selection changes
+    ↓
+manager refreshes UI
+    ↓
+UI cleanup may touch workbook state
+    ↓
+Excel may raise another event
+```
+
+The guard should ensure only one manager refresh path runs at a time.
+
+---
+
+## 🧹 Hard-boundary events
+
+<p align="left">
+  <img alt="Boundary" src="https://img.shields.io/badge/boundary-save_print_close-orange">
+  <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-purge-blue">
+</p>
+
+The manager handles hard boundaries such as:
+
+- `WorkbookBeforeSave`
+- `WorkbookBeforePrint`
+- `WorkbookBeforeClose`
+- workbook/window deactivation
+- sheet activation changes
+
+Hard-boundary policy:
+
+```text
+Close modeless form if necessary
+Stop transient timers if necessary
+Remove or purge grid icons
+Avoid blocking Excel shutdown/save/print
+```
+
+---
+
+## 🔎 Date-cell detection
+
+<p align="left">
+  <img alt="Detection" src="https://img.shields.io/badge/detection-value_plus_format-217346">
+  <img alt="Heuristics" src="https://img.shields.io/badge/heuristics-date_like-blue">
+</p>
+
+The manager can decide whether a grid icon should be shown using a combination of:
+
+- actual cell date value
+- date-like cell content
+- number format that looks like a date
+- target cell normalization
+- active cell fallback
+
+Private helpers include logic like:
+
+```text
+Is_CellDateValue
+Is_CellDateFormatted
+Is_DateFormatString
+Normalize_FormatCodeForDateScan
+Resolve_TargetCell
+Try_GetActiveCell
+Normalize_TargetCell
+```
+
+This design keeps eligibility logic outside the form.
+
+---
+
+## ✅ Manager checklist
+
+<p align="left">
+  <img alt="Checklist" src="https://img.shields.io/badge/checklist-manager-brightgreen">
+  <img alt="Reliability" src="https://img.shields.io/badge/reliability-event_safe-blue">
+</p>
+
+- ✅ manager is created by `M_Picker_EnsureManager`
+- ✅ manager confirms it is hooked through `Is_Hooked`
+- ✅ `Application.EnableEvents` is forced on during bootstrap or repair
+- ✅ selection refresh uses hide/move/reuse icon policy
+- ✅ hard boundaries purge transient artifacts
+- ✅ no UserForm layout logic is embedded in the manager
+- ✅ `Class_Terminate` performs best-effort cleanup

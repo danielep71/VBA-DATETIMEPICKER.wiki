@@ -1,1 +1,103 @@
-Welcome to the VBA-DATETIMEPICKER wiki!
+# VBA-DATETIMEPICKER Wiki
+
+<p align="left">
+  <img alt="Component" src="https://img.shields.io/badge/component-Date_%2F_Time_Picker-217346">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Excel_VBA-blue">
+  <img alt="UI" src="https://img.shields.io/badge/UI-modeless_UserForm-00A3E0">
+  <img alt="Architecture" src="https://img.shields.io/badge/architecture-manager_driven-6f42c1">
+  <img alt="Status" src="https://img.shields.io/badge/wiki-GitHub_ready-orange">
+</p>
+
+> 📅 A modern, reusable, worksheet-friendly **Date / Time Picker** for Excel VBA, designed around modeless interaction, in-grid activation, keyboard support, settings persistence, and defensive workbook lifecycle cleanup.
+
+---
+
+## ✨ What this wiki covers
+
+<p align="left">
+  <img alt="Scope" src="https://img.shields.io/badge/scope-full_project_guidance-217346">
+  <img alt="Audience" src="https://img.shields.io/badge/audience-VBA_developers-blueviolet">
+  <img alt="Format" src="https://img.shields.io/badge/format-copy_ready_pages-6f42c1">
+</p>
+
+This wiki is the extended technical companion to the repository `README.md`. It documents how the Date / Time Picker is structured, installed, started, configured, maintained, tested, and safely embedded into real Excel workbooks.
+
+The repository is intentionally more than a UserForm. It contains a small runtime framework composed of:
+
+- 🧭 **`M_DatePicker.bas`** — public API, settings, write-back logic, context menu, keyboard shortcut, grid icon, timer, and WinAPI helpers
+- 🧠 **`cDatePickerManager.cls`** — application-level event manager and workbook/worksheet context coordinator
+- 🖼️ **`UF_DatePicker.frm`** — runtime-built modeless UserForm UI
+- 🧷 **`cDatePickerLabelHook.cls`** — lightweight `WithEvents` router for runtime-created labels
+
+---
+
+## 🗺️ Recommended reading path
+
+<p align="left">
+  <img alt="Path" src="https://img.shields.io/badge/path-new_users_to_maintainers-blue">
+  <img alt="Depth" src="https://img.shields.io/badge/depth-progressive-brightgreen">
+</p>
+
+For a first pass, read the pages in this order:
+
+1. 🚀 **Getting Started** — import files, start the manager, open the picker
+2. 🔁 **Workbook Lifecycle** — what to write in `Workbook_Open`, `BeforeClose`, `BeforeSave`, and `BeforePrint`
+3. 🧩 **Public API** — the public macros, settings routines, and cleanup methods you will call most often
+4. 🏗️ **Architecture** — how the manager, module, form, and hooks work together
+5. ⚙️ **Settings and Configuration** — persisted settings, runtime setters/getters, and integration toggles
+6. 🧪 **Testing and Demo Guide** — practical checks before publishing or embedding the component
+7. 🛟 **Troubleshooting** — common symptoms, likely causes, and repair commands
+
+---
+
+## 🧭 Naming convention
+
+<p align="left">
+  <img alt="Naming" src="https://img.shields.io/badge/naming-stable_identifiers-lightgrey">
+  <img alt="User_Facing" src="https://img.shields.io/badge/caption-Date_%2F_Time_Picker-217346">
+  <img alt="Compatibility" src="https://img.shields.io/badge/compatibility-VBA_DATETIMEPICKER-blue">
+</p>
+
+The preferred user-facing name is:
+
+```text
+Date / Time Picker
+```
+
+The internal repository/project identity remains:
+
+```text
+VBA-DATETIMEPICKER
+VBA_DATETIMEPICKER
+```
+
+Do not rename registry keys, command-bar tags, module names, class names, or public macros merely to improve display text. The project intentionally separates **user-facing captions** from **stable technical identifiers**.
+
+---
+
+## 🧱 Core design principles
+
+<p align="left">
+  <img alt="Design" src="https://img.shields.io/badge/design-Excel_first-217346">
+  <img alt="Safety" src="https://img.shields.io/badge/safety-defensive_cleanup-blue">
+  <img alt="Maintainability" src="https://img.shields.io/badge/maintainability-modular-6f42c1">
+</p>
+
+- 📌 **Modeless by default** — the user can keep working in Excel while the picker remains open
+- 🧠 **Manager-driven integration** — Excel events are owned by a dedicated manager class
+- 🧩 **Runtime UI composition** — the form builds and reuses its controls at runtime
+- 🧹 **Hard-boundary cleanup** — save, print, close, deactivate, and teardown paths clear transient UI
+- ⚙️ **Persisted settings** — user preferences are stored through VBA registry persistence
+- ⌨️ **Mouse + keyboard workflow** — the component supports both point-and-click and keyboard users
+- 🛡️ **Enterprise-friendly VBA** — explicit error policies, reentrancy guards, and defensive cleanup are central
+
+---
+
+## 📚 Wiki pages
+
+<p align="left">
+  <img alt="Pages" src="https://img.shields.io/badge/pages-complete_set-orange">
+  <img alt="Usage" src="https://img.shields.io/badge/usage-GitHub_Wiki-blue">
+</p>
+
+Use the sidebar for navigation. If you are publishing these files to GitHub Wiki, copy each `.md` file into the wiki repository using the same filename.

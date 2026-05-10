@@ -1,0 +1,160 @@
+# 📦 Installation and Import
+
+<p align="left">
+  <img alt="Install" src="https://img.shields.io/badge/install-source_import-217346">
+  <img alt="Project" src="https://img.shields.io/badge/project-Excel_VBA-blue">
+  <img alt="Compatibility" src="https://img.shields.io/badge/compatibility-workbook_or_addin-6f42c1">
+</p>
+
+This page explains how to import the Date / Time Picker into an Excel VBA project and preserve the source layout cleanly in GitHub.
+
+---
+
+## 🗂️ Recommended repository structure
+
+<p align="left">
+  <img alt="Structure" src="https://img.shields.io/badge/structure-src_demo_assets-217346">
+  <img alt="Source_Control" src="https://img.shields.io/badge/source_control-GitHub_ready-blue">
+</p>
+
+Recommended layout:
+
+```text
+VBA-DATETIMEPICKER/
+├─ src/
+│  ├─ modules/
+│  │  └─ M_DatePicker.bas
+│  ├─ classes/
+│  │  ├─ cDatePickerManager.cls
+│  │  └─ cDatePickerLabelHook.cls
+│  └─ forms/
+│     ├─ UF_DatePicker.frm
+│     └─ UF_DatePicker.frx
+├─ demo/
+│  └─ DatePicker Demo.xlsm
+├─ assets/
+│  ├─ datepicker-main.png
+│  ├─ datepicker-settings.png
+│  └─ datepicker-ingrid.png
+├─ README.md
+├─ LICENSE
+└─ wiki/
+```
+
+The `.frx` file is only present when the form export needs binary companion storage. If the `.frm` contains an `OleObjectBlob = "UF_DatePicker.frx":0000` reference, the `.frx` file must be committed with the `.frm` file.
+
+---
+
+## 📥 Import order
+
+<p align="left">
+  <img alt="Import" src="https://img.shields.io/badge/import-safe_order-brightgreen">
+  <img alt="Forms" src="https://img.shields.io/badge/forms-with_frx-orange">
+</p>
+
+A safe import order is:
+
+1. Import `M_DatePicker.bas`
+2. Import `cDatePickerManager.cls`
+3. Import `cDatePickerLabelHook.cls`
+4. Import `UF_DatePicker.frm`
+5. Ensure `UF_DatePicker.frx` is in the same folder during import if present
+6. Compile the VBA project
+7. Add workbook lifecycle hooks
+8. Run `DP_Start`
+
+In the VBE, use:
+
+```text
+File → Import File...
+```
+
+Then select each exported source file.
+
+---
+
+## 🧱 Class instancing
+
+<p align="left">
+  <img alt="Class" src="https://img.shields.io/badge/class-cDatePickerManager-6f42c1">
+  <img alt="Instancing" src="https://img.shields.io/badge/instancing-Private_recommended-217346">
+  <img alt="Scope" src="https://img.shields.io/badge/scope-internal_controller-blue">
+</p>
+
+If `cDatePickerManager` is intended to be internal to the workbook/add-in, set its class module property:
+
+```text
+Instancing = Private
+```
+
+When exported, this appears as:
+
+```vb
+Attribute VB_Exposed = False
+```
+
+This matches the hook class and avoids exposing the manager as part of an external object model.
+
+Keep the manager exposed only if you intentionally provide it as a public automation surface.
+
+---
+
+## 🧪 Compile immediately after import
+
+<p align="left">
+  <img alt="Validation" src="https://img.shields.io/badge/validation-compile_first-orange">
+  <img alt="Safety" src="https://img.shields.io/badge/safety-catch_missing_names-blue">
+</p>
+
+After import, run:
+
+```text
+Debug → Compile VBAProject
+```
+
+Compilation should catch:
+
+- missing module/class/form names
+- stale settings variable names
+- missing references
+- bad public/private visibility
+- unresolved enums or constants
+- broken form/code-behind imports
+
+---
+
+## 🧷 References
+
+<p align="left">
+  <img alt="References" src="https://img.shields.io/badge/references-standard_Excel-217346">
+  <img alt="MSForms" src="https://img.shields.io/badge/MSForms-required-blue">
+</p>
+
+The project depends on the normal Excel VBA environment and MSForms. Typical references include:
+
+```text
+Visual Basic For Applications
+Microsoft Excel Object Library
+OLE Automation
+Microsoft Office Object Library
+Microsoft Forms 2.0 Object Library
+```
+
+The Forms reference is normally added automatically when a UserForm is present.
+
+---
+
+## 🧹 After import cleanup
+
+<p align="left">
+  <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-recommended-brightgreen">
+  <img alt="Runtime" src="https://img.shields.io/badge/runtime-fresh_start-217346">
+</p>
+
+After importing or replacing source files:
+
+```vb
+DP_RepairRuntime
+```
+
+This is a useful first-run command because it resets the manager, re-enables events, purges stale grid icons, and refreshes the current worksheet context.
