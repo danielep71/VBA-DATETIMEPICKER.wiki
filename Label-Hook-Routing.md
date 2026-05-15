@@ -6,7 +6,7 @@
   <img alt="Scope" src="https://img.shields.io/badge/scope-runtime_labels-blue">
 </p>
 
-Runtime-created MSForms labels do not expose normal UserForm event procedures. `cDatePickerLabelHook` provides the small `WithEvents` layer required to capture their `Click` and `MouseMove` events.
+Runtime-created MSForms labels do not expose normal UserForm event procedures. `cDatePickerLabelHook` provides the small `WithEvents` layer required to capture their `Click`, `MouseMove`, and optional `MouseDown` events.
 
 ---
 
@@ -17,12 +17,13 @@ Runtime-created MSForms labels do not expose normal UserForm event procedures. `
   <img alt="Logic" src="https://img.shields.io/badge/logic-no_business_logic-blue">
 </p>
 
-The hook class should do only two things:
+The hook class should do only three things:
 
 1. route click actions to the form
 2. route hover events to the form
+3. optionally route MouseDown from selected drag surfaces to the form
 
-It should not contain date selection logic, form layout logic, settings persistence, or workbook integration behavior.
+It should not contain date selection logic, form layout logic, settings persistence, workbook integration behavior, or WinAPI implementation details.
 
 ---
 
@@ -84,6 +85,43 @@ SETTINGS  → UF_SettingsPanel_HoverApply
 Hover routing is best-effort and suppresses errors because MouseMove is high-frequency.
 
 ---
+---
+
+## 🪟 Optional MouseDown drag routing
+
+<p align="left">
+  <img alt="Drag" src="https://img.shields.io/badge/drag-optional_MouseDown-217346">
+  <img alt="Surface" src="https://img.shields.io/badge/surface-passive_header-blue">
+  <img alt="Safety" src="https://img.shields.io/badge/safety-best_effort-orange">
+</p>
+
+Borderless UserForms lose the native title-bar drag area. The hook class can optionally route `MouseDown` from a runtime-created label to a public form method such as:
+
+```vb
+UF_Form_BeginDrag
+```
+
+Recommended policy:
+
+```text
+Passive header banner      → DragEnabled = True
+Month/year captions        → keep normal click behavior
+Navigation arrows          → keep normal click behavior
+Settings icons             → keep normal click behavior
+```
+
+The hook should only start drag behavior when:
+
+```text
+mIsInitialized = True
+mDragEnabled = True
+Button = 1
+mOwnerForm is available
+```
+
+The actual movement belongs in `M_Window_BeginUserFormDrag`, not in the hook class.
+
+
 
 ## 🧹 Collection ownership
 
@@ -142,5 +180,6 @@ This keeps the hook class focused and avoids a parallel hover lifecycle.
 - ✅ hook validates owner/label references
 - ✅ hook avoids initialization-time `CallByName` probes
 - ✅ hook suppresses hover-routing errors
+- ✅ hook routes optional MouseDown drag only for explicitly drag-enabled labels
 - ✅ hook preserves click-routing diagnostic context
 - ✅ hook has no date/business logic

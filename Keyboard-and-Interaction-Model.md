@@ -4,6 +4,7 @@
   <img alt="Keyboard" src="https://img.shields.io/badge/keyboard-supported-217346">
   <img alt="Modeless" src="https://img.shields.io/badge/modeless-yes-blue">
   <img alt="Accessibility" src="https://img.shields.io/badge/accessibility-mouse_plus_keys-6f42c1">
+  <img alt="Shortcut" src="https://img.shields.io/badge/Ctrl_%2B_Shift_%2B_D-global_launch-orange">
 </p>
 
 The Date / Time Picker supports mouse and keyboard workflows. This is important for real spreadsheet users who alternate between cell selection, data entry, and navigation.
@@ -14,7 +15,7 @@ The Date / Time Picker supports mouse and keyboard workflows. This is important 
 
 <p align="left">
   <img alt="Launch" src="https://img.shields.io/badge/launch-Ctrl_%2B_Shift_%2B_D-orange">
-  <img alt="Callback" src="https://img.shields.io/badge/callback-DP_Click-blue">
+  <img alt="Callback" src="https://img.shields.io/badge/callback-DP_Show_or_DP_Click-blue">
 </p>
 
 The default global keyboard shortcut is:
@@ -23,7 +24,7 @@ The default global keyboard shortcut is:
 Ctrl + Shift + D
 ```
 
-It should route to the same open path used by context menu and grid icon actions.
+It should route to the same open path used by Ribbon, context menu, and grid icon actions.
 
 ---
 

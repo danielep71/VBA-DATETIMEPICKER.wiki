@@ -21,10 +21,10 @@ The workbook lifecycle should be thin. Let the manager own high-frequency Excel 
 Use this rule:
 
 ```text
-Workbook_Open          → start DatePicker runtime
-Workbook_BeforeSave    → remove transient visual artifacts
-Workbook_BeforePrint   → remove transient visual artifacts
-Workbook_BeforeClose   → remove session integrations and transient artifacts
+Workbook_Open          → hide demo sheet very hidden + start DatePicker runtime
+Workbook_BeforeSave    → avoid demo-sheet hiding; keep cleanup AutoSave-safe
+Workbook_BeforePrint   → optional transient visual cleanup
+Workbook_BeforeClose   → hide demo sheet very hidden + remove session integrations and transient artifacts
 ```
 
 Do **not** add workbook-level `SelectionChange` logic for the DatePicker. The manager already hooks Excel Application events through `cDatePickerManager`.
@@ -48,11 +48,12 @@ Private Sub Workbook_Open()
 '                           WORKBOOK OPEN
 '------------------------------------------------------------------------------
 ' PURPOSE
-'   Starts the DatePicker runtime when the workbook opens
+'   Starts the DatePicker runtime and hides the demo worksheet when the workbook opens
 '
 ' WHY THIS EXISTS
 '   The DatePicker manager, right-click menu, keyboard shortcut, and in-grid icon
-'   state are session-level runtime features
+'   state are session-level runtime features. The demo worksheet should normally
+'   remain very hidden until explicitly toggled through the Ribbon
 '
 ' UPDATED
 '   2026-05-10
@@ -63,6 +64,12 @@ Private Sub Workbook_Open()
 '------------------------------------------------------------------------------
     'Enable controlled error handling
         On Error GoTo ErrorHandler
+
+'------------------------------------------------------------------------------
+' HIDE DEMO SHEET
+'------------------------------------------------------------------------------
+    'Hide the demo worksheet during normal workbook startup
+        DP_DemoSheet_HideVeryHidden
 
 '------------------------------------------------------------------------------
 ' START DATEPICKER
@@ -97,11 +104,22 @@ End Sub
 
 <p align="left">
   <img alt="Event" src="https://img.shields.io/badge/event-Workbook_BeforeSave-217346">
-  <img alt="Artifacts" src="https://img.shields.io/badge/artifacts-clear_before_save-orange">
-  <img alt="Icon" src="https://img.shields.io/badge/icon-purge-blue">
+  <img alt="AutoSave" src="https://img.shields.io/badge/AutoSave-do_not_disrupt-orange">
+  <img alt="Policy" src="https://img.shields.io/badge/policy-lightweight_cleanup-blue">
 </p>
 
-Runtime grid icons should not become workbook content. Add a best-effort cleanup before save:
+Do **not** hide the demo sheet in `Workbook_BeforeSave` when AutoSave is enabled. AutoSave can fire while the user is actively reviewing the demo sheet, and hiding the sheet during save creates a poor user experience.
+
+Recommended policy:
+
+```text
+Demo sheet visibility       → do not change on save
+Modeless form cleanup       → optional
+Grid icon purge             → optional, depending on workbook policy
+Hard cleanup                → prefer BeforeClose / manual repair
+```
+
+If you keep a save event, make it lightweight and AutoSave-safe:
 
 ```vb
 Private Sub Workbook_BeforeSave( _
@@ -114,11 +132,11 @@ Private Sub Workbook_BeforeSave( _
     'Exit if another process has already cancelled the save
         If Cancel Then Exit Sub
 
-    'Close any visible DatePicker form
-        DP_Close
+    'Optional: purge grid icons only if your workbook policy requires it
+        'M_GridIcon_PurgeAll
 
-    'Purge in-grid icon shapes before save
-        M_GridIcon_PurgeAll
+    'Do not hide the demo sheet here
+        'DP_DemoSheet_HideVeryHidden
 
     'Clear any suppressed cleanup error
         Err.Clear
@@ -129,7 +147,7 @@ Private Sub Workbook_BeforeSave( _
 End Sub
 ```
 
-The manager also contains Application-level save handling. The workbook event is a useful local fallback for demo workbooks and distributed `.xlsm` files.
+For demo workbooks, it is usually better to hide the demo sheet on open and close, not on save.
 
 ---
 
@@ -185,6 +203,9 @@ Private Sub Workbook_BeforeClose(Cancel As Boolean)
 
     'Exit if another process has already cancelled workbook close
         If Cancel Then Exit Sub
+
+    'Return the demo worksheet to very hidden state
+        DP_DemoSheet_HideVeryHidden
 
     'Release the Application event manager
         Set gDP_Manager = Nothing
@@ -249,9 +270,9 @@ DP_RepairRuntime
   <img alt="Events" src="https://img.shields.io/badge/events-minimal-blue">
 </p>
 
-- ✅ `Workbook_Open` calls `DP_Start`
-- ✅ `BeforeSave` closes form and purges grid icons
+- ✅ `Workbook_Open` hides the demo sheet and calls `DP_Start`
+- ✅ `BeforeSave` does not hide the demo sheet when AutoSave is used
 - ✅ `BeforePrint` closes form and purges grid icons
-- ✅ `BeforeClose` removes context menu, keyboard shortcut, timer, manager, form, and icons
+- ✅ `BeforeClose` hides the demo sheet and removes context menu, keyboard shortcut, timer, manager, form, and icons
 - ✅ no workbook-level selection-change logic duplicates the manager
 - ✅ `DP_RepairRuntime` is available as a manual recovery macro

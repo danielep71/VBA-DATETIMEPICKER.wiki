@@ -4,6 +4,7 @@
   <img alt="Form" src="https://img.shields.io/badge/form-UF_DatePicker-217346">
   <img alt="UI" src="https://img.shields.io/badge/UI-runtime_built-blue">
   <img alt="Mode" src="https://img.shields.io/badge/mode-modeless-6f42c1">
+  <img alt="Drag" src="https://img.shields.io/badge/borderless_drag-supported-217346">
 </p>
 
 `UF_DatePicker` is the visible UI layer. It is mostly built at runtime and is responsible for the user's interaction with dates, settings, and shortcuts.
@@ -111,6 +112,42 @@ The hook class routes MouseMove events into the form. The form resets active hov
 Dead-code mouse-leave lifecycle should not be used. `NotifyMouseLeft` should be removed if present.
 
 ---
+---
+
+## 🪟 Borderless drag surface
+
+<p align="left">
+  <img alt="Drag" src="https://img.shields.io/badge/drag-custom_header_surface-217346">
+  <img alt="WinAPI" src="https://img.shields.io/badge/WinAPI-capability_based-blue">
+</p>
+
+When the native title bar is removed, the form should still be movable. The recommended design is to make only a passive header surface draggable.
+
+Typical implementation:
+
+```text
+Lbl_HeaderBanner      → drag surface
+Lbl_HeaderMonth       → click opens month panel
+Lbl_HeaderYear        → click opens year panel
+Month/year arrows     → navigation
+Settings icon         → opens settings
+```
+
+The form exposes a public method such as:
+
+```vb
+UF_Form_BeginDrag
+```
+
+The label hook calls that method only for labels initialized with drag behavior enabled. The form then delegates movement to:
+
+```vb
+M_Window_BeginUserFormDrag
+```
+
+This keeps movement behavior separate from calendar logic and avoids accidental drags on active controls.
+
+
 
 ## ⚙️ Settings panel
 
@@ -167,6 +204,7 @@ Esc               hide overlay or close picker
 - ✅ runtime controls are created through ensure helpers
 - ✅ labels receive clean `StdFont` objects to avoid stale font states
 - ✅ hover reset is centralized in the form
+- ✅ borderless drag is assigned only to passive header surfaces
 - ✅ settings panel is an overlay, not a modal separate form
 - ✅ live clock updates only the time label, not the whole form
 - ✅ form teardown releases hooks, caches, timers, and hover state

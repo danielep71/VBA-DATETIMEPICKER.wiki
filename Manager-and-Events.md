@@ -29,6 +29,7 @@ The manager centralizes:
 - stale UI cleanup
 - in-grid icon refresh
 - reentrancy protection
+- coordination with Ribbon-triggered public API calls when they affect runtime state
 
 ---
 
@@ -156,6 +157,27 @@ Normalize_TargetCell
 This design keeps eligibility logic outside the form.
 
 ---
+---
+
+## 🎛️ Interaction with Ribbon callbacks
+
+<p align="left">
+  <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-callbacks_delegate_to_API-217346">
+  <img alt="Manager" src="https://img.shields.io/badge/manager-not_Ribbon_owner-blue">
+</p>
+
+Ribbon callbacks should not own manager logic directly. They should call public API routines such as:
+
+```vb
+DP_Show
+DP_RepairRuntime
+DP_DemoSheet_Show
+DP_DemoSheet_HideVeryHidden
+```
+
+The manager remains responsible for Application-level events and high-frequency worksheet context changes. Ribbon callbacks are user-facing entry points into the same runtime path.
+
+
 
 ## ✅ Manager checklist
 

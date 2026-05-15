@@ -4,11 +4,14 @@
   <img alt="Component" src="https://img.shields.io/badge/component-Date_%2F_Time_Picker-217346">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Excel_VBA-blue">
   <img alt="UI" src="https://img.shields.io/badge/UI-modeless_UserForm-00A3E0">
+  <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-callback_ready-217346">
+  <img alt="Shortcut" src="https://img.shields.io/badge/Ctrl_%2B_Shift_%2B_D-supported-blue">
+  <img alt="Drag" src="https://img.shields.io/badge/borderless_drag-supported-6f42c1">
   <img alt="Architecture" src="https://img.shields.io/badge/architecture-manager_driven-6f42c1">
   <img alt="Status" src="https://img.shields.io/badge/wiki-GitHub_ready-orange">
 </p>
 
-> 📅 A modern, reusable, worksheet-friendly **Date / Time Picker** for Excel VBA, designed around modeless interaction, in-grid activation, keyboard support, settings persistence, and defensive workbook lifecycle cleanup.
+> 📅 A modern, reusable, worksheet-friendly **Date / Time Picker** for Excel VBA, designed around modeless interaction, in-grid activation, keyboard support, Ribbon callbacks, borderless drag support, settings persistence, and defensive workbook lifecycle cleanup.
 
 ---
 
@@ -101,3 +104,20 @@ Do not rename registry keys, command-bar tags, module names, class names, or pub
 </p>
 
 Use the sidebar for navigation. If you are publishing these files to GitHub Wiki, copy each `.md` file into the wiki repository using the same filename.
+
+
+## 🆕 Recent integration additions
+
+<p align="left">
+  <img alt="Ribbon" src="https://img.shields.io/badge/new-Ribbon_callbacks-217346">
+  <img alt="Demo" src="https://img.shields.io/badge/new-demo_sheet_toggle-blue">
+  <img alt="Drag" src="https://img.shields.io/badge/new-borderless_drag-6f42c1">
+</p>
+
+This wiki version reflects the latest integration model:
+
+- 🎛️ Ribbon callbacks for **Show Picker**, **Repair Runtime**, and **Demo**
+- ⌨️ global launch shortcut through **Ctrl + Shift + D**
+- 🪟 optional borderless UserForm movement through a custom drag surface
+- 📘 demo-sheet lifecycle using **VeryHidden on open / close** and a **Ribbon toggle** for showing or hiding the demo sheet
+- 💾 no demo-sheet hiding on save, to avoid disrupting AutoSave workflows

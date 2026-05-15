@@ -210,3 +210,83 @@ End Sub
 ```
 
 Use this in a demo workbook or during development.
+
+
+---
+
+## 🎛️ Ribbon button does nothing
+
+<p align="left">
+  <img alt="Symptom" src="https://img.shields.io/badge/symptom-Ribbon_no_action-red">
+  <img alt="Cause" src="https://img.shields.io/badge/cause-callback_name_mismatch-orange">
+</p>
+
+Likely causes:
+
+- RibbonX `onAction` name does not exactly match the public VBA procedure
+- callback is not in a standard module
+- workbook/add-in does not include the expected RibbonX `customUI.xml`
+- Office object library / `IRibbonControl` signature mismatch
+
+Fix:
+
+```text
+Confirm customUI.xml onAction="Ribbon_ShowPicker"
+Confirm Public Sub Ribbon_ShowPicker(ByVal Control As IRibbonControl)
+Compile the VBA project
+```
+
+---
+
+## 📘 Demo sheet does not toggle
+
+<p align="left">
+  <img alt="Symptom" src="https://img.shields.io/badge/symptom-demo_not_toggling-red">
+  <img alt="Sheet" src="https://img.shields.io/badge/sheet-DATE_PICKER_DEMO-blue">
+</p>
+
+Likely causes:
+
+- demo sheet is missing
+- demo sheet name differs from `DATE PICKER DEMO`
+- workbook structure is protected
+- no other visible sheet exists when trying to hide the demo sheet
+
+Fix:
+
+```vb
+DP_DemoSheet_Show
+DP_DemoSheet_HideVeryHidden
+```
+
+Confirm that at least one non-demo worksheet remains visible.
+
+---
+
+## 🪟 Borderless form does not move
+
+<p align="left">
+  <img alt="Symptom" src="https://img.shields.io/badge/symptom-form_not_draggable-red">
+  <img alt="WinAPI" src="https://img.shields.io/badge/cause-WinAPI_or_handle-orange">
+</p>
+
+Likely causes:
+
+- WinAPI capability is unavailable
+- form caption is blank or not unique enough for handle resolution
+- drag was assigned to the wrong label
+- the drag-enabled label hook was not stored in a live collection
+
+Fix:
+
+```vb
+M_Window_BeginUserFormDrag Me
+```
+
+Confirm the form exposes:
+
+```vb
+UF_Form_BeginDrag
+```
+
+and that only the passive header banner is initialized with drag behavior enabled.

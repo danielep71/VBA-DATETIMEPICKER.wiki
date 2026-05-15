@@ -4,6 +4,7 @@
   <img alt="Install" src="https://img.shields.io/badge/install-source_import-217346">
   <img alt="Project" src="https://img.shields.io/badge/project-Excel_VBA-blue">
   <img alt="Compatibility" src="https://img.shields.io/badge/compatibility-workbook_or_addin-6f42c1">
+  <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-optional-orange">
 </p>
 
 This page explains how to import the Date / Time Picker into an Excel VBA project and preserve the source layout cleanly in GitHub.
@@ -27,9 +28,11 @@ VBA-DATETIMEPICKER/
 │  ├─ classes/
 │  │  ├─ cDatePickerManager.cls
 │  │  └─ cDatePickerLabelHook.cls
-│  └─ forms/
-│     ├─ UF_DatePicker.frm
-│     └─ UF_DatePicker.frx
+│  ├─ forms/
+│  │  ├─ UF_DatePicker.frm
+│  │  └─ UF_DatePicker.frx
+│  └─ ribbon/
+│     └─ customUI.xml          # optional RibbonX layout
 ├─ demo/
 │  └─ DatePicker Demo.xlsm
 ├─ assets/
@@ -61,7 +64,8 @@ A safe import order is:
 5. Ensure `UF_DatePicker.frx` is in the same folder during import if present
 6. Compile the VBA project
 7. Add workbook lifecycle hooks
-8. Run `DP_Start`
+8. Add RibbonX `customUI.xml` if Ribbon buttons are required
+9. Run `DP_Start`
 
 In the VBE, use:
 
@@ -72,6 +76,42 @@ File → Import File...
 Then select each exported source file.
 
 ---
+---
+
+## 🎛️ Optional RibbonX import
+
+<p align="left">
+  <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-optional-217346">
+  <img alt="Callbacks" src="https://img.shields.io/badge/callbacks-standard_module-blue">
+</p>
+
+Ribbon support has two parts:
+
+```text
+VBA callbacks      → Public Sub procedures in a standard module
+Ribbon layout      → customUI.xml inside the workbook or add-in package
+```
+
+The VBA callbacks should remain public and thin:
+
+```vb
+Ribbon_ShowPicker
+Ribbon_Reset
+Ribbon_Demo
+```
+
+The RibbonX `onAction` names must match the public callback names exactly.
+
+If the demo workbook contains a `DATE PICKER DEMO` worksheet, the Ribbon demo button should toggle it:
+
+```text
+Demo sheet hidden      → show and activate it
+Demo sheet visible     → hide it very hidden
+```
+
+Do not hide the demo sheet during `Workbook_BeforeSave` if AutoSave is used, because AutoSave can fire while the user is actively using the demo surface.
+
+
 
 ## 🧱 Class instancing
 

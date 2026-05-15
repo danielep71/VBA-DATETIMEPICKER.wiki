@@ -3,6 +3,7 @@
 <p align="left">
   <img alt="Start" src="https://img.shields.io/badge/start-quick_start-217346">
   <img alt="Workflow" src="https://img.shields.io/badge/workflow-import_start_show-blue">
+  <img alt="Shortcut" src="https://img.shields.io/badge/shortcut-Ctrl_%2B_Shift_%2B_D-orange">
   <img alt="Audience" src="https://img.shields.io/badge/audience-Excel_VBA_developers-6f42c1">
 </p>
 
@@ -18,7 +19,7 @@ This page gives you the shortest safe path from imported source files to a worki
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows_recommended-orange">
 </p>
 
-The component is designed for Microsoft Excel VBA and uses MSForms controls. The core picker is VBA/MSForms-based. Optional visual styling and mouse positioning use Windows API calls where available.
+The component is designed for Microsoft Excel VBA and uses MSForms controls. The core picker is VBA/MSForms-based. Optional visual styling, mouse positioning, and borderless drag movement use Windows API calls where available.
 
 Minimum source files:
 
@@ -28,6 +29,7 @@ src/classes/cDatePickerManager.cls
 src/classes/cDatePickerLabelHook.cls
 src/forms/UF_DatePicker.frm
 src/forms/UF_DatePicker.frx    # include if your exported form created one
+src/ribbon/customUI.xml       # optional RibbonX layout
 ```
 
 If your exported form references a `.frx` companion file, keep the `.frm` and `.frx` together. GitHub source control should preserve both.
@@ -54,6 +56,8 @@ M_Picker_EnsureManager
 cDatePickerManager hooks Excel Application events
     ↓
 Selection changes / context changes refresh UI
+    ↓
+Ribbon / context menu / grid icon / Ctrl + Shift + D can open the picker
     ↓
 DP_Show or DP_Click opens UF_DatePicker modelessly
 ```
@@ -84,7 +88,7 @@ Private Sub Workbook_Open()
 End Sub
 ```
 
-This starts the manager and synchronizes configured entry points such as right-click menu, keyboard shortcut, and in-grid icon behavior.
+This starts the manager and synchronizes configured entry points such as right-click menu, keyboard shortcut, and in-grid icon behavior. If RibbonX is included, Ribbon buttons can call the public Ribbon callbacks in the standard module.
 
 ---
 
@@ -101,13 +105,16 @@ Use:
 DP_Show
 ```
 
-or, for Excel UI callbacks such as shapes, context menu entries, and shortcuts:
+or open it through one of the configured UI entry points:
 
-```vb
-DP_Click
+```text
+Ribbon button
+Right-click menu
+In-grid icon
+Ctrl + Shift + D
 ```
 
-`DP_Click` is intentionally a thin public callback wrapper. It delegates to the standard ActiveCell-based open path.
+For Excel UI callbacks such as shapes, context menu entries, and shortcuts, use the public callback wrapper configured by the project. Ribbon buttons should call the dedicated Ribbon callback, normally `Ribbon_ShowPicker`, which delegates to `DP_Show`.
 
 ---
 
@@ -139,7 +146,7 @@ This is designed for interactive repair, startup, testing, and demo scenarios. I
 After import and startup:
 
 - ✅ `DP_Start` runs without error
-- ✅ `Ctrl + Shift + D` opens the picker when keyboard integration is enabled
+- ✅ `Ctrl + Shift + D` opens or refreshes the picker when keyboard integration is enabled
 - ✅ right-click menu entry appears when right-click integration is enabled
 - ✅ in-grid icon appears or moves near eligible date cells when in-grid integration is enabled
 - ✅ `DP_Show` opens the form modelessly
@@ -147,3 +154,5 @@ After import and startup:
 - ✅ Now writes a date-time value
 - ✅ `DP_Close` closes the form without leaving visible artifacts
 - ✅ `DP_RepairRuntime` restores behavior after deliberately setting `Application.EnableEvents = False`
+- ✅ Ribbon `Show Picker`, `Repair Runtime`, and `Demo` callbacks work when RibbonX is included
+- ✅ borderless form can be moved from the custom drag surface when WinAPI capability is available

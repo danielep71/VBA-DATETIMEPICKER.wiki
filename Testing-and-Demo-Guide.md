@@ -4,6 +4,7 @@
   <img alt="Testing" src="https://img.shields.io/badge/testing-smoke_regression_demo-217346">
   <img alt="Scope" src="https://img.shields.io/badge/scope-Excel_runtime-blue">
   <img alt="Status" src="https://img.shields.io/badge/status-manual_friendly-orange">
+  <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-tests_required_if_enabled-217346">
 </p>
 
 This project benefits from practical manual tests because much of the behavior depends on Excel UI events, modeless UserForms, worksheet shapes, and command bars.
@@ -28,7 +29,7 @@ Run after every import or release build:
 7. Confirm value is written to ActiveCell
 8. Run `DP_Close`
 9. Run `M_GridIcon_PurgeAll`
-10. Save workbook and confirm no visible icon remains
+10. Save workbook and confirm no visible disruption if AutoSave is enabledible icon remains
 
 ---
 
@@ -174,6 +175,44 @@ Expected:
 - manager can be restarted by `DP_Start`
 
 ---
+---
+
+## 🎛️ Ribbon and demo-sheet tests
+
+<p align="left">
+  <img alt="Ribbon" src="https://img.shields.io/badge/test-Ribbon_callbacks-217346">
+  <img alt="Demo" src="https://img.shields.io/badge/test-demo_toggle-blue">
+</p>
+
+When RibbonX is included, test:
+
+1. Click **Show Picker** and confirm the picker opens or refreshes.
+2. Click **Repair Runtime** and confirm runtime repair completes and the success message appears.
+3. Click **Demo** while the demo sheet is hidden and confirm it becomes visible and active.
+4. Click **Demo** again while the demo sheet is visible and confirm it becomes `xlSheetVeryHidden`.
+5. Reopen the workbook and confirm the demo sheet starts very hidden.
+6. Close the workbook and confirm close cleanup does not raise errors.
+7. Confirm `Workbook_BeforeSave` does not hide the demo sheet when AutoSave is active.
+
+---
+
+## 🪟 Borderless drag tests
+
+<p align="left">
+  <img alt="Drag" src="https://img.shields.io/badge/test-borderless_drag-217346">
+  <img alt="Surface" src="https://img.shields.io/badge/surface-header_banner-blue">
+</p>
+
+When borderless styling is enabled:
+
+1. Open the picker.
+2. Drag the passive header surface.
+3. Confirm the form moves.
+4. Click month/year captions and confirm they still open picker panels.
+5. Click navigation arrows and confirm they still navigate.
+6. Disable WinAPI styling and confirm the picker still works even if drag is unavailable.
+
+
 
 ## ✅ Demo workbook checklist
 

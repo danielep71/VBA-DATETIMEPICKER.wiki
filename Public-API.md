@@ -231,3 +231,63 @@ M_KeyboardShortcut_Remove
 ```
 
 This makes it easy to recover from interrupted tests and validate lifecycle behavior.
+
+
+---
+
+## 🎛️ Ribbon callbacks
+
+<p align="left">
+  <img alt="Ribbon" src="https://img.shields.io/badge/category-Ribbon_callbacks-217346">
+  <img alt="Location" src="https://img.shields.io/badge/location-standard_module-blue">
+</p>
+
+RibbonX `onAction` callbacks must be public procedures in a standard VBA module.
+
+| Procedure | Purpose |
+|---|---|
+| `Ribbon_ShowPicker` | Opens or refreshes the Date / Time Picker by delegating to `DP_Show` |
+| `Ribbon_Reset` | Repairs runtime state by delegating to `DP_RepairRuntime` and can show a success message |
+| `Ribbon_Demo` | Toggles the `DATE PICKER DEMO` worksheet: visible sheets are hidden, hidden sheets are shown and activated |
+
+Callbacks should remain thin and should not duplicate DatePicker business logic.
+
+---
+
+## 📘 Demo sheet helpers
+
+<p align="left">
+  <img alt="Demo" src="https://img.shields.io/badge/category-demo_sheet-217346">
+  <img alt="Visibility" src="https://img.shields.io/badge/visibility-xlSheetVeryHidden-orange">
+</p>
+
+| Procedure | Purpose |
+|---|---|
+| `DP_DemoSheet_Show` | Shows and activates the demo sheet |
+| `DP_DemoSheet_HideVeryHidden` | Hides the demo sheet using `xlSheetVeryHidden` |
+| `DP_DemoSheet_GetSafeVisibleSheet` | Returns a safe non-demo visible worksheet before hiding the demo sheet |
+
+Recommended lifecycle:
+
+```text
+Workbook_Open        → DP_DemoSheet_HideVeryHidden
+Ribbon_Demo          → toggle visible / very hidden
+Workbook_BeforeClose → DP_DemoSheet_HideVeryHidden
+Workbook_BeforeSave  → do not hide demo sheet when AutoSave is used
+```
+
+---
+
+## 🪟 Borderless drag helper
+
+<p align="left">
+  <img alt="Drag" src="https://img.shields.io/badge/category-borderless_drag-217346">
+  <img alt="WinAPI" src="https://img.shields.io/badge/WinAPI-ReleaseCapture_SendMessage-blue">
+</p>
+
+| Procedure | Purpose |
+|---|---|
+| `M_Window_BeginUserFormDrag` | Starts native Windows drag movement for a borderless UserForm |
+| `UF_Form_BeginDrag` | Public form method called by the label hook to delegate drag to the module helper |
+
+The helper is best-effort and should silently exit when WinAPI capability is unavailable.

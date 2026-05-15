@@ -1,7 +1,7 @@
 # 🏗️ Architecture
 
 <p align="left">
-  <img alt="Architecture" src="https://img.shields.io/badge/architecture-manager_module_form_hooks-6f42c1">
+  <img alt="Architecture" src="https://img.shields.io/badge/architecture-manager_module_form_hooks_ribbon-6f42c1">
   <img alt="Pattern" src="https://img.shields.io/badge/pattern-separation_of_concerns-217346">
   <img alt="Runtime" src="https://img.shields.io/badge/runtime-Excel_integrated-blue">
 </p>
@@ -14,7 +14,7 @@ The Date / Time Picker is organized as a small Excel/VBA runtime component, not 
 
 <p align="left">
   <img alt="Map" src="https://img.shields.io/badge/map-core_components-217346">
-  <img alt="Layers" src="https://img.shields.io/badge/layers-4-blue">
+  <img alt="Layers" src="https://img.shields.io/badge/layers-runtime_plus_Ribbon-blue">
 </p>
 
 ```mermaid
@@ -30,6 +30,8 @@ flowchart TD
     C --> I[In-grid Icon]
     C --> J[Timer]
     C --> K[WinAPI Helpers]
+    C --> L[Ribbon Callbacks]
+    K --> M[Borderless Drag Helper]
 ```
 
 ---
@@ -51,9 +53,11 @@ Owns shared runtime infrastructure:
 - write-back policy
 - context-menu integration
 - keyboard shortcut integration
+- Ribbon callback entry points
 - grid-icon infrastructure
 - live timer infrastructure
 - WinAPI helpers
+- borderless form drag helper
 - form bridge state
 
 ### `cDatePickerManager.cls`
@@ -89,6 +93,7 @@ Owns runtime label events:
 
 - click routing
 - hover routing
+- optional MouseDown routing for borderless drag surfaces
 - no business logic
 - no form layout decisions
 
@@ -120,7 +125,7 @@ Current ActiveCell context refreshed
 Typical open:
 
 ```text
-User clicks context menu / grid icon / shortcut
+User clicks Ribbon button / context menu / grid icon / Ctrl + Shift + D shortcut
     ↓
 DP_Click
     ↓
@@ -172,9 +177,10 @@ Cleanup is intentionally layered:
 ```text
 Close picker only       → DP_Close
 Feature disabled        → remove specific integration artifact
-Save / print            → close form + purge grid icons
-Workbook close          → remove manager, menu, shortcut, timer, form, icons
+Save / print            → optional transient cleanup, depending on workbook policy
+Workbook close          → hide demo sheet, remove manager, menu, shortcut, timer, form, icons
 Repair                  → re-enable events + purge icons + recreate manager
+Ribbon demo toggle      → show visible demo sheet, or hide it if already visible
 ```
 
 ---

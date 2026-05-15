@@ -24,6 +24,8 @@ Use this checklist before publishing a new release or tagging a GitHub version.
 - ✅ `UF_DatePicker.frx` included if referenced by the `.frm`
 - ✅ no obsolete form/class/module names
 - ✅ project compiles cleanly
+- ✅ Ribbon callbacks compile if RibbonX support is included
+- ✅ borderless drag helper compiles on 32-bit and 64-bit Office
 
 ---
 
@@ -152,3 +154,27 @@ M_GridIcon_PurgeAll
 ```
 
 Then export source files, commit, and tag.
+
+
+---
+
+## 🎛️ Ribbon, shortcut, drag, and demo lifecycle
+
+<p align="left">
+  <img alt="Ribbon" src="https://img.shields.io/badge/release-Ribbon_checked-217346">
+  <img alt="Shortcut" src="https://img.shields.io/badge/release-Ctrl_%2B_Shift_%2B_D_checked-blue">
+  <img alt="Demo" src="https://img.shields.io/badge/release-demo_toggle_checked-orange">
+</p>
+
+Before publishing a release:
+
+- ✅ `Ribbon_ShowPicker` opens or refreshes the picker
+- ✅ `Ribbon_Reset` runs `DP_RepairRuntime` and displays a success message
+- ✅ `Ribbon_Demo` shows the demo sheet when hidden
+- ✅ `Ribbon_Demo` hides the demo sheet when visible
+- ✅ `Ctrl + Shift + D` opens or refreshes the picker
+- ✅ borderless form drag works from the passive header surface
+- ✅ active header controls remain clickable and do not accidentally drag
+- ✅ demo sheet is `xlSheetVeryHidden` on workbook open
+- ✅ demo sheet is `xlSheetVeryHidden` before workbook close
+- ✅ demo sheet is **not** forcibly hidden during save when AutoSave is used

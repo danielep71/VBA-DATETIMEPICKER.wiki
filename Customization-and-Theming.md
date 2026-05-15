@@ -28,6 +28,7 @@ Keep stable technical identifiers unchanged:
 ```text
 VBA-DATETIMEPICKER
 VBA_DATETIMEPICKER
+Ribbon_ShowPicker / Ribbon_Reset / Ribbon_Demo
 UF_DatePicker
 M_DatePicker
 DP_Show
@@ -143,6 +144,30 @@ If you add a setting, update all of these areas:
 9. demo/regression checklist
 
 ---
+---
+
+## 🪟 Borderless drag surface customization
+
+<p align="left">
+  <img alt="Drag" src="https://img.shields.io/badge/customization-drag_surface-217346">
+  <img alt="Rule" src="https://img.shields.io/badge/rule-passive_labels_only-orange">
+</p>
+
+If you enable borderless styling, keep drag behavior on a passive surface such as the header banner.
+
+Recommended:
+
+```text
+Lbl_HeaderBanner      → draggable
+Lbl_HeaderMonth       → not draggable
+Lbl_HeaderYear        → not draggable
+Navigation arrows     → not draggable
+Settings icons        → not draggable
+```
+
+This keeps the form movable while preserving normal click behavior for active controls.
+
+
 
 ## ✅ Customization checklist
 

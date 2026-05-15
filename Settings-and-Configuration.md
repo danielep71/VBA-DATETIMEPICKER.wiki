@@ -4,6 +4,7 @@
   <img alt="Settings" src="https://img.shields.io/badge/settings-registry_backed-217346">
   <img alt="UI" src="https://img.shields.io/badge/UI-in_form_panel-6f42c1">
   <img alt="Persistence" src="https://img.shields.io/badge/persistence-SaveSetting_GetSetting-blue">
+  <img alt="Shortcut" src="https://img.shields.io/badge/default_shortcut-Ctrl_%2B_Shift_%2B_D-orange">
 </p>
 
 The Date / Time Picker stores user preferences through standard VBA registry persistence. Settings are loaded into public module-level state, used by the manager and form, and persisted by explicit settings actions.
@@ -217,3 +218,52 @@ DP_RepairRuntime
 - ✅ grid icon is removed when the feature is disabled
 - ✅ compact layout rebuilds the form after save
 - ✅ WinAPI styling changes apply after reopen when needed
+
+
+---
+
+## ⌨️ Keyboard shortcut setting
+
+<p align="left">
+  <img alt="Shortcut" src="https://img.shields.io/badge/shortcut-Ctrl_%2B_Shift_%2B_D-217346">
+  <img alt="Fallback" src="https://img.shields.io/badge/fallback-prevents_dead_access-blue">
+</p>
+
+The default global launch shortcut is:
+
+```text
+Ctrl + Shift + D
+```
+
+The keyboard shortcut acts as a fallback entry point when visual or contextual access paths are disabled.
+
+Policy:
+
+```text
+Right-click disabled + in-grid icon disabled + keyboard disabled
+    → force keyboard fallback on
+```
+
+Ribbon callbacks are not a persisted setting in the same sense. They are available when the workbook or add-in includes matching RibbonX `customUI.xml`.
+
+---
+
+## 🎛️ Ribbon and demo visibility policy
+
+<p align="left">
+  <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-callback_based-217346">
+  <img alt="Demo" src="https://img.shields.io/badge/demo-VeryHidden_on_open_close-orange">
+</p>
+
+Ribbon integration is controlled by the workbook/add-in package rather than registry settings.
+
+Recommended demo visibility policy:
+
+```text
+Workbook_Open        → hide demo sheet very hidden
+Ribbon_Demo          → toggle demo sheet visible / very hidden
+Workbook_BeforeClose → hide demo sheet very hidden
+Workbook_BeforeSave  → do not hide demo sheet when AutoSave is used
+```
+
+This avoids disrupting users during AutoSave while still keeping the demo sheet out of the normal workbook surface.

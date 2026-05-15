@@ -1,12 +1,42 @@
-# 🖱️ In-Grid Icon, Context Menu and Keyboard
+# 🖱️ Ribbon, In-Grid Icon, Context Menu and Keyboard
 
 <p align="left">
-  <img alt="Entry_Points" src="https://img.shields.io/badge/entry_points-grid_icon_context_menu_keyboard-217346">
+  <img alt="Entry_Points" src="https://img.shields.io/badge/entry_points-ribbon_grid_icon_context_menu_keyboard-217346">
   <img alt="UX" src="https://img.shields.io/badge/UX-worksheet_friendly-blue">
   <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-important-orange">
 </p>
 
 The Date / Time Picker provides multiple entry points so users can open it naturally from worksheet workflows.
+
+
+---
+
+## 🎛️ Ribbon callbacks
+
+<p align="left">
+  <img alt="Ribbon" src="https://img.shields.io/badge/feature-Ribbon_callbacks-217346">
+  <img alt="Callbacks" src="https://img.shields.io/badge/callbacks-Show_Reset_Demo-blue">
+</p>
+
+Ribbon buttons are optional but useful for a polished workbook or add-in package.
+
+Recommended callback entry points:
+
+```vb
+Ribbon_ShowPicker
+Ribbon_Reset
+Ribbon_Demo
+```
+
+Policy:
+
+```text
+Ribbon_ShowPicker   → DP_Show
+Ribbon_Reset        → DP_RepairRuntime + success message
+Ribbon_Demo         → toggle DATE PICKER DEMO visible / very hidden
+```
+
+Ribbon callbacks should live in a standard module and should delegate to the normal public API rather than duplicating DatePicker logic.
 
 ---
 
@@ -26,7 +56,7 @@ Policy:
 Eligible selection       → show or move icon
 Non-eligible selection   → hide icon
 Feature disabled         → remove tracked icon
-Save/print/close         → purge all DatePicker icons
+Save/print/close         → purge all DatePicker icons, depending on workbook policy
 ```
 
 Important routines:
@@ -65,7 +95,8 @@ Feature disabled → M_GridIcon_Remove
 And at hard workbook boundaries:
 
 ```text
-BeforeSave / BeforePrint / BeforeClose → M_GridIcon_PurgeAll
+BeforePrint / BeforeClose → M_GridIcon_PurgeAll
+BeforeSave                → optional; avoid disruptive cleanup when AutoSave is enabled
 ```
 
 ---
@@ -181,3 +212,5 @@ M_GridIcon_PurgeAll
 - ✅ grid icon is removed when disabled
 - ✅ grid icons are purged before save/print/close
 - ✅ repair macro restores entry points after interrupted macros
+- ✅ Ribbon callbacks delegate to `DP_Show`, `DP_RepairRuntime`, and demo-sheet toggle behavior
+- ✅ `Ctrl + Shift + D` remains available as the default keyboard fallback
