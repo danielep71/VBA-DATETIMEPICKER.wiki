@@ -1,14 +1,14 @@
 # VBA-DATETIMEPICKER Wiki
 
 <p align="left">
-  <img alt="Component" src="https://img.shields.io/badge/component-Date_%2F_Time_Picker-217346">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Excel_VBA-blue">
-  <img alt="UI" src="https://img.shields.io/badge/UI-modeless_UserForm-00A3E0">
-  <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-callback_ready-217346">
-  <img alt="Shortcut" src="https://img.shields.io/badge/Ctrl_%2B_Shift_%2B_D-supported-blue">
-  <img alt="Drag" src="https://img.shields.io/badge/borderless_drag-supported-6f42c1">
-  <img alt="Architecture" src="https://img.shields.io/badge/architecture-manager_driven-6f42c1">
-  <img alt="Status" src="https://img.shields.io/badge/wiki-GitHub_ready-orange">
+  <img alt="Component" src="https://img.shields.io/badge/Component-Date_%2F_Time_Picker-217346">
+  <img alt="Platform" src="https://img.shields.io/badge/Platform-Excel_VBA-blue">
+  <img alt="UI" src="https://img.shields.io/badge/UI-Modeless_UserForm-00A3E0">
+  <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-Callback_Ready-217346">
+  <img alt="Shortcut" src="https://img.shields.io/badge/Ctrl_%2B_Shift_%2B_D-Supported-green">
+  <img alt="Drag" src="https://img.shields.io/badge/Borderless_Drag-Supported-green">
+  <img alt="Architecture" src="https://img.shields.io/badge/Architecture-Manager_driven-6f42c1">
+  <img alt="Status" src="https://img.shields.io/badge/Wiki-GitHub_Ready-orange">
 </p>
 
 > 📅 A modern, reusable, worksheet-friendly **Date / Time Picker** for Excel VBA, designed around modeless interaction, in-grid activation, keyboard support, Ribbon callbacks, borderless drag support, settings persistence, and defensive workbook lifecycle cleanup.
@@ -18,9 +18,9 @@
 ## ✨ What this wiki covers
 
 <p align="left">
-  <img alt="Scope" src="https://img.shields.io/badge/scope-full_project_guidance-217346">
-  <img alt="Audience" src="https://img.shields.io/badge/audience-VBA_developers-blueviolet">
-  <img alt="Format" src="https://img.shields.io/badge/format-copy_ready_pages-6f42c1">
+  <img alt="Scope" src="https://img.shields.io/badge/Scope-Full_Project_Guidance-217346">
+  <img alt="Audience" src="https://img.shields.io/badge/Audience-VBA_developers-blueviolet">
+  <img alt="Format" src="https://img.shields.io/badge/Format-copy_ready_pages-6f42c1">
 </p>
 
 This wiki is the extended technical companion to the repository `README.md`. It documents how the Date / Time Picker is structured, installed, started, configured, maintained, tested, and safely embedded into real Excel workbooks.
