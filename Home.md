@@ -20,7 +20,6 @@
 <p align="left">
   <img alt="Scope" src="https://img.shields.io/badge/Scope-Full_Project_Guidance-217346">
   <img alt="Audience" src="https://img.shields.io/badge/Audience-VBA_developers-blueviolet">
-  <img alt="Format" src="https://img.shields.io/badge/Format-copy_ready_pages-6f42c1">
 </p>
 
 This wiki is the extended technical companion to the repository `README.md`. It documents how the Date / Time Picker is structured, installed, started, configured, maintained, tested, and safely embedded into real Excel workbooks.
