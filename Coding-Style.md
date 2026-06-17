@@ -118,8 +118,8 @@ Expose only what users or integration code need to call.
 
 Recommended:
 
-- public macros for startup/open/repair/settings
-- private helpers for internal parsing, formatting, cleanup, and UI mechanics
+- Public macros for startup/open/repair/settings
+- Private helpers for internal parsing, formatting, cleanup, and UI mechanics
 - `cDatePickerManager` as `Instancing = Private` when used only internally
 - `cDatePickerLabelHook` as private/internal
 
@@ -133,11 +133,11 @@ Recommended:
 </p>
 
 - ✅ `Option Explicit`
-- ✅ large structured headers
-- ✅ section dividers inside long routines
-- ✅ comments above executable lines
-- ✅ inline comments only for declarations
-- ✅ no unnecessary comments inside `With ... End With`
-- ✅ explicit cleanup blocks
-- ✅ no unnecessary abstractions
-- ✅ compile after every meaningful edit
+- ✅ Large structured headers
+- ✅ Section dividers inside long routines
+- ✅ Comments above executable lines
+- ✅ Inline comments only for declarations
+- ✅ No unnecessary comments inside `With ... End With`
+- ✅ Explicit cleanup blocks
+- ✅ No unnecessary abstractions
+- ✅ Compile after every meaningful edit
