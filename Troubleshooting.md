@@ -10,6 +10,33 @@ This page lists common runtime symptoms and practical fixes.
 
 ---
 
+## 📦 Add-in does not load or picker is missing after install
+
+<p align="left">
+  <img alt="Symptom" src="https://img.shields.io/badge/symptom-add--in_not_loading-red">
+  <img alt="Cause" src="https://img.shields.io/badge/cause-file_blocked_or_disabled-orange">
+</p>
+
+After installing `DATETIMEPICKER.xlam`, the Ribbon button, right-click entry, or `Ctrl + Shift + D` may be missing.
+
+Likely causes:
+
+- the downloaded file is still **blocked** (mark-of-the-web), so its macros never run
+- the add-in is not ticked in the Excel Add-ins manager
+- the add-in was disabled after a prior crash
+
+Fix:
+
+```text
+Right-click DATETIMEPICKER.xlam → Properties → tick Unblock → OK
+File → Options → Add-ins → Manage: Excel Add-ins → Go… → confirm it is ticked
+File → Options → Add-ins → Manage: Disabled Items → Go… → re-enable if listed
+```
+
+Then reopen Excel so the add-in startup runs `DP_Start`.
+
+---
+
 ## 🖱️ In-grid icon does not move
 
 <p align="left">
@@ -290,3 +317,23 @@ UF_Form_BeginDrag
 ```
 
 and that only the passive header banner is initialized with drag behavior enabled.
+
+---
+
+## ⏳ First open feels slow
+
+<p align="left">
+  <img alt="Symptom" src="https://img.shields.io/badge/symptom-slow_first_open-orange">
+  <img alt="Fix" src="https://img.shields.io/badge/fix-DP_Preload-217346">
+</p>
+
+The very first open loads and builds the modeless form, so it can feel slightly slow. Warm the form at startup so the first real open is instant:
+
+```vb
+Private Sub Workbook_Open()
+    DP_Start
+    DP_Preload      ' load and hide the form ahead of first use
+End Sub
+```
+
+Use `DP_Hide` instead of a full close where you want the form to stay warm between uses.

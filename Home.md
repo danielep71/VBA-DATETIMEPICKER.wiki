@@ -5,6 +5,7 @@
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Excel_VBA-blue">
   <img alt="UI" src="https://img.shields.io/badge/UI-Modeless_UserForm-00A3E0">
   <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-Callback_Ready-217346">
+  <img alt="Add-in" src="https://img.shields.io/badge/Add--in-.xlam_available-6f42c1">
   <img alt="Shortcut" src="https://img.shields.io/badge/Ctrl_%2B_Shift_%2B_D-Supported-green">
   <img alt="Drag" src="https://img.shields.io/badge/Borderless_Drag-Supported-green">
   <img alt="Architecture" src="https://img.shields.io/badge/Architecture-Manager_driven-6f42c1">
