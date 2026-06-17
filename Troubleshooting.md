@@ -1,9 +1,9 @@
 # 🛟 Troubleshooting
 
 <p align="left">
-  <img alt="Troubleshooting" src="https://img.shields.io/badge/troubleshooting-runtime_issues-orange">
-  <img alt="Repair" src="https://img.shields.io/badge/repair-DP_RepairRuntime-217346">
-  <img alt="Artifacts" src="https://img.shields.io/badge/artifacts-events_icons_forms-blue">
+  <img alt="Troubleshooting" src="https://img.shields.io/badge/Troubleshooting-Runtime_issues-orange">
+  <img alt="Repair" src="https://img.shields.io/badge/Repair-DP_RepairRuntime-217346">
+  <img alt="Artifacts" src="https://img.shields.io/badge/Artifacts-events_icons_forms-blue">
 </p>
 
 This page lists common runtime symptoms and practical fixes.
@@ -13,17 +13,17 @@ This page lists common runtime symptoms and practical fixes.
 ## 📦 Add-in does not load or picker is missing after install
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-add--in_not_loading-red">
-  <img alt="Cause" src="https://img.shields.io/badge/cause-file_blocked_or_disabled-orange">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Add--in_not_loading-red">
+  <img alt="Cause" src="https://img.shields.io/badge/Cause-File_blocked_or_disabled-orange">
 </p>
 
 After installing `DATETIMEPICKER.xlam`, the Ribbon button, right-click entry, or `Ctrl + Shift + D` may be missing.
 
 Likely causes:
 
-- the downloaded file is still **blocked** (mark-of-the-web), so its macros never run
-- the add-in is not ticked in the Excel Add-ins manager
-- the add-in was disabled after a prior crash
+- The downloaded file is still **blocked** (mark-of-the-web), so its macros never run
+- The add-in is not ticked in the Excel Add-ins manager
+- The add-in was disabled after a prior crash
 
 Fix:
 
@@ -40,16 +40,16 @@ Then reopen Excel so the add-in startup runs `DP_Start`.
 ## 🖱️ In-grid icon does not move
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-icon_not_moving-red">
-  <img alt="Likely_Cause" src="https://img.shields.io/badge/cause-events_disabled-orange">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Icon_not_moving-red">
+  <img alt="Likely_Cause" src="https://img.shields.io/badge/Cause-Events_disabled-orange">
 </p>
 
 Likely causes:
 
 - `Application.EnableEvents = False`
-- manager was released or not recreated
-- stale worksheet shape reference
-- selected cell is not eligible
+- Manager was released or not recreated
+- Stale worksheet shape reference
+- Selected cell is not eligible
 
 Fix:
 
@@ -70,8 +70,8 @@ DP_Start
 ## 📌 Duplicate or stale grid icons remain
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-stale_icons-red">
-  <img alt="Fix" src="https://img.shields.io/badge/fix-purge_all-217346">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Stale_icons-red">
+  <img alt="Fix" src="https://img.shields.io/badge/Fix-Purge_all-217346">
 </p>
 
 Run:
@@ -86,15 +86,15 @@ Then restart:
 DP_Start
 ```
 
-Also verify workbook `BeforeSave`, `BeforePrint`, and `BeforeClose` events call grid-icon purge logic.
+Also, verify workbook `BeforeSave`, `BeforePrint`, and `BeforeClose` events call grid-icon purge logic.
 
 ---
 
 ## 🧭 Right-click menu entry missing
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-context_menu_missing-orange">
-  <img alt="Feature" src="https://img.shields.io/badge/feature-right_click-blue">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Context_menu_missing-orange">
+  <img alt="Feature" src="https://img.shields.io/badge/Feature-Right_click-blue">
 </p>
 
 Check setting:
@@ -121,8 +121,8 @@ M_ContextMenu_Update
 ## ⌨️ Keyboard shortcut does not work
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-shortcut_missing-orange">
-  <img alt="Shortcut" src="https://img.shields.io/badge/shortcut-Ctrl_%2B_Shift_%2B_D-blue">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Shortcut_missing-orange">
+  <img alt="Shortcut" src="https://img.shields.io/badge/Shortcut-Ctrl_%2B_Shift_%2B_D-blue">
 </p>
 
 Check setting:
@@ -144,8 +144,8 @@ If another macro or add-in took the same shortcut, choose a different assignment
 ## 🪟 Form opens in strange position
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-positioning-orange">
-  <img alt="WinAPI" src="https://img.shields.io/badge/WinAPI-capability_dependent-blue">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Positioning-orange">
+  <img alt="WinAPI" src="https://img.shields.io/badge/WinAPI-Capability_dependent-blue">
 </p>
 
 Mouse positioning requires platform capability. Recommended policy:
@@ -162,16 +162,16 @@ If WinAPI is unavailable, the form should still open normally, but may not posit
 ## ⚙️ Settings do not persist
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-settings_not_saved-red">
-  <img alt="Storage" src="https://img.shields.io/badge/storage-registry-blue">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Settings_not_saved-red">
+  <img alt="Storage" src="https://img.shields.io/badge/Storage-Registry-blue">
 </p>
 
 Check:
 
-- settings Save action is clicked
-- registry access is not blocked by policy
-- code uses stable `VBA_DATETIMEPICKER` app name
-- setter routines call save where expected
+- Settings Save action is clicked
+- Registry access is not blocked by policy
+- Code uses stable `VBA_DATETIMEPICKER` app name
+- Setter routines call save where expected
 
 Force reload:
 
@@ -190,8 +190,8 @@ DP_RepairRuntime
 ## 🧷 Runtime label clicks do not fire
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-label_events_stopped-red">
-  <img alt="Cause" src="https://img.shields.io/badge/cause-hook_collection_released-orange">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Label_events_stopped-red">
+  <img alt="Cause" src="https://img.shields.io/badge/Cause-Hook_collection_released-orange">
 </p>
 
 Runtime label hooks must be stored in form-level collections. If a hook is created in a local variable and not stored, it is destroyed and events stop firing.
@@ -211,8 +211,8 @@ mSettingsPanelHooks
 ## 🧯 General recovery macro
 
 <p align="left">
-  <img alt="Recovery" src="https://img.shields.io/badge/recovery-safe_default-217346">
-  <img alt="Macro" src="https://img.shields.io/badge/macro-copy_ready-blue">
+  <img alt="Recovery" src="https://img.shields.io/badge/Recovery-Safe_default-217346">
+  <img alt="Macro" src="https://img.shields.io/badge/Macro-Copy_ready-blue">
 </p>
 
 ```vb
@@ -244,15 +244,15 @@ Use this in a demo workbook or during development.
 ## 🎛️ Ribbon button does nothing
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-Ribbon_no_action-red">
-  <img alt="Cause" src="https://img.shields.io/badge/cause-callback_name_mismatch-orange">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Ribbon_no_action-red">
+  <img alt="Cause" src="https://img.shields.io/badge/Cause-Callback_name_mismatch-orange">
 </p>
 
 Likely causes:
 
 - RibbonX `onAction` name does not exactly match the public VBA procedure
-- callback is not in a standard module
-- workbook/add-in does not include the expected RibbonX `customUI.xml`
+- Callback is not in a standard module
+- Workbook/add-in does not include the expected RibbonX `customUI.xml`
 - Office object library / `IRibbonControl` signature mismatch
 
 Fix:
@@ -268,16 +268,16 @@ Compile the VBA project
 ## 📘 Demo sheet does not toggle
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-demo_not_toggling-red">
-  <img alt="Sheet" src="https://img.shields.io/badge/sheet-DATE_PICKER_DEMO-blue">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Demo_not_toggling-red">
+  <img alt="Sheet" src="https://img.shields.io/badge/Sheet-DATE_PICKER_DEMO-blue">
 </p>
 
 Likely causes:
 
-- demo sheet is missing
-- demo sheet name differs from `DATE PICKER DEMO`
-- workbook structure is protected
-- no other visible sheet exists when trying to hide the demo sheet
+- Demo sheet is missing
+- Demo sheet name differs from `DATE PICKER DEMO`
+- Workbook structure is protected
+- No other visible sheet exists when trying to hide the demo sheet
 
 Fix:
 
@@ -293,16 +293,16 @@ Confirm that at least one non-demo worksheet remains visible.
 ## 🪟 Borderless form does not move
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-form_not_draggable-red">
-  <img alt="WinAPI" src="https://img.shields.io/badge/cause-WinAPI_or_handle-orange">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Form_not_draggable-red">
+  <img alt="WinAPI" src="https://img.shields.io/badge/Cause-WinAPI_or_handle-orange">
 </p>
 
 Likely causes:
 
 - WinAPI capability is unavailable
-- form caption is blank or not unique enough for handle resolution
-- drag was assigned to the wrong label
-- the drag-enabled label hook was not stored in a live collection
+- Form caption is blank or not unique enough for handling resolution
+- Drag was assigned to the wrong label
+- The drag-enabled label hook was not stored in a live collection
 
 Fix:
 
@@ -323,11 +323,11 @@ and that only the passive header banner is initialized with drag behavior enable
 ## ⏳ First open feels slow
 
 <p align="left">
-  <img alt="Symptom" src="https://img.shields.io/badge/symptom-slow_first_open-orange">
-  <img alt="Fix" src="https://img.shields.io/badge/fix-DP_Preload-217346">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Slow_first_open-orange">
+  <img alt="Fix" src="https://img.shields.io/badge/Fix-DP_Preload-217346">
 </p>
 
-The very first open loads and builds the modeless form, so it can feel slightly slow. Warm the form at startup so the first real open is instant:
+The very first open loads and builds the modeless form, which can make it feel slightly slow. Warm the form at startup so the first real open is instant:
 
 ```vb
 Private Sub Workbook_Open()
@@ -337,3 +337,5 @@ End Sub
 ```
 
 Use `DP_Hide` instead of a full close where you want the form to stay warm between uses.
+
+
