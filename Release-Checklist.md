@@ -13,8 +13,8 @@ Use this checklist before publishing a new release or tagging a GitHub version.
 ## 🧾 Source files
 
 <p align="left">
-  <img alt="Area" src="https://img.shields.io/badge/area-source_files-217346">
-  <img alt="Validation" src="https://img.shields.io/badge/validation-complete-blue">
+  <img alt="Area" src="https://img.shields.io/badge/Area-Source_files-217346">
+  <img alt="Validation" src="https://img.shields.io/badge/Validation-Complete-blue">
 </p>
 
 - ✅ `M_DatePicker.bas` exported
