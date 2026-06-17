@@ -2,6 +2,19 @@
 
 Updated for the latest DatePicker integration model.
 
+## v1.1.0 — add-in distribution and lifecycle API
+
+Added:
+
+- `Installation-and-Import.md`: prebuilt `.xlam` add-in install path
+- `Public-API.md`: `DP_Preload` and `DP_Hide` entries
+- `UserForm-UI-Layer.md`: day-grid index map and fast repaint path
+
+Updated:
+
+- `Release-Checklist.md`: `.xlam` build/attach steps, `.gitignore`/`dist` hygiene, and a docs-sync step
+- Public API surface: `DP_Preload` (warm the form) and `DP_Hide` (keep it loaded for fast reuse)
+
 ## Added
 
 - `Ribbon-Integration.md`

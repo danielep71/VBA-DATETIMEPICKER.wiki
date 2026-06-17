@@ -133,6 +133,9 @@ WinAPI enabled and disabled
 - ✅ public API docs match source code
 - ✅ lifecycle examples match current module API
 - ✅ release notes mention breaking changes or migration steps
+- ✅ when the public API changes, `Public-API.md` and the README API table are updated together
+- ✅ when the install method or UI internals change, `Installation-and-Import.md` and `UserForm-UI-Layer.md` are updated
+- ✅ `UPDATE_NOTES.md` records the documentation changes for this version
 
 ---
 
@@ -155,6 +158,26 @@ M_GridIcon_PurgeAll
 
 Then export source files, commit, and tag.
 
+
+---
+
+## 📦 Build and publish artifacts
+
+<p align="left">
+  <img alt="Artifact" src="https://img.shields.io/badge/artifact-.xlam-6f42c1">
+  <img alt="Publish" src="https://img.shields.io/badge/publish-release_asset-217346">
+  <img alt="Repo" src="https://img.shields.io/badge/repo-binary_free-blue">
+</p>
+
+The `.xlam` is a binary build artifact and must stay out of source control — it ships only as a release asset.
+
+- ✅ `DATETIMEPICKER.xlam` rebuilt from the current source
+- ✅ add-in opens, enables, and runs from the Excel Add-ins manager
+- ✅ `.gitignore` excludes `/dist/*.xlam` and the binary is **not** tracked (`git status` clean)
+- ✅ `dist/README.md` points users to the Releases page
+- ✅ GitHub Release created and tagged (for example `v1.1.0`)
+- ✅ `DATETIMEPICKER.xlam` attached to the Release as a downloadable asset
+- ✅ release notes pasted into the Release body
 
 ---
 

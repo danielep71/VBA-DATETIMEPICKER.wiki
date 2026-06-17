@@ -2,6 +2,7 @@
 
 <p align="left">
   <img alt="Install" src="https://img.shields.io/badge/install-source_import-217346">
+  <img alt="Add-in" src="https://img.shields.io/badge/add--in-.xlam_available-6f42c1">
   <img alt="Project" src="https://img.shields.io/badge/project-Excel_VBA-blue">
   <img alt="Compatibility" src="https://img.shields.io/badge/compatibility-workbook_or_addin-6f42c1">
   <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-optional-orange">
@@ -76,6 +77,25 @@ File → Import File...
 Then select each exported source file.
 
 ---
+---
+
+## 🧩 Installing the prebuilt add-in (`.xlam`)
+
+<p align="left">
+  <img alt="Add-in" src="https://img.shields.io/badge/add--in-.xlam-6f42c1">
+  <img alt="Audience" src="https://img.shields.io/badge/audience-end_users-217346">
+  <img alt="Source" src="https://img.shields.io/badge/source-no_VBA_needed-blue">
+</p>
+
+For end users who want the picker available across Excel without importing source, install the packaged add-in instead:
+
+1. Download `DATETIMEPICKER.xlam` from the [latest release](https://github.com/danielep71/vba-datetimepicker/releases/latest).
+2. Right-click the file → **Properties** → tick **Unblock** → **OK** (clears the downloaded-from-internet block that otherwise prevents macros from running).
+3. In Excel: **File → Options → Add-ins → Manage: Excel Add-ins → Go… → Browse…**, select the `.xlam`, and tick it in the list.
+4. The picker is then available through its Ribbon button, right-click entry, and `Ctrl + Shift + D` in every workbook.
+
+The `.xlam` is a binary build artifact and is **not tracked in source control** — it is published only as a release asset. To embed the picker inside a workbook you redistribute, use the source-import path above so the code travels with your file.
+
 ---
 
 ## 🎛️ Optional RibbonX import

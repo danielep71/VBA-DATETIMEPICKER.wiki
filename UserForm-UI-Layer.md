@@ -90,6 +90,27 @@ The grid always contains 42 cells, including leading and trailing adjacent-month
 
 ---
 
+## 🗺️ Day-grid index map and fast repaint
+
+<p align="left">
+  <img alt="Lookup" src="https://img.shields.io/badge/lookup-index_map-217346">
+  <img alt="Repaint" src="https://img.shields.io/badge/repaint-fast_path-brightgreen">
+</p>
+
+Hover and click routing both need to resolve a label name back to its day-cell index. Because each cell has two labels (background and text), `UF_DayGrid_BuildIndexMap` builds a single case-insensitive dictionary once, mapping **both** the background-label name and the text-label name to the same numeric day-cell index:
+
+```text
+Lbl_DayBg1 ─┐
+            ├─→ day-cell index 1
+Lbl_Day1   ─┘
+```
+
+This replaces the earlier approach of clearing and rebuilding a per-render date cache. Visual state is then applied through `UF_DayCell_ApplyDateStateFast`, a fast internal routine that paints a single day cell from already-resolved label references; a thin wrapper restores cached labels and raises a descriptive error if the day index is invalid.
+
+Weekend-highlight and other render settings are cached for the duration of a full grid refresh so the same setting is not re-read per cell.
+
+---
+
 ## 🖱️ Hover model
 
 <p align="left">
