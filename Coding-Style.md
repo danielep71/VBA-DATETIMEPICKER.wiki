@@ -1,9 +1,9 @@
 # 🧾 Coding Style
 
 <p align="left">
-  <img alt="Style" src="https://img.shields.io/badge/style-structured_VBA-217346">
-  <img alt="Headers" src="https://img.shields.io/badge/headers-required-blue">
-  <img alt="Comments" src="https://img.shields.io/badge/comments-above_executable_lines-6f42c1">
+  <img alt="Style" src="https://img.shields.io/badge/Style-Structured_VBA-217346">
+  <img alt="Headers" src="https://img.shields.io/badge/Headers-Required-blue">
+  <img alt="Comments" src="https://img.shields.io/badge/Comments-Above_executable_lines-6f42c1">
 </p>
 
 This project follows a structured VBA style intended for maintainability, reviewability, and enterprise workbook usage.
@@ -14,7 +14,7 @@ This project follows a structured VBA style intended for maintainability, review
 
 <p align="left">
   <img alt="Headers" src="https://img.shields.io/badge/headers-PURPOSE_to_UPDATED-217346">
-  <img alt="Documentation" src="https://img.shields.io/badge/documentation-first_class-blue">
+  <img alt="Documentation" src="https://img.shields.io/badge/documentation-First_class-blue">
 </p>
 
 Routine headers should normally include:
@@ -38,8 +38,8 @@ This makes the code self-documenting and helps future maintainers understand not
 ## 💬 Comment placement
 
 <p align="left">
-  <img alt="Comments" src="https://img.shields.io/badge/comments-above_code-217346">
-  <img alt="Declarations" src="https://img.shields.io/badge/declarations-inline_allowed-blue">
+  <img alt="Comments" src="https://img.shields.io/badge/Comments-Above_code-217346">
+  <img alt="Declarations" src="https://img.shields.io/badge/Declarations-Inline_allowed-blue">
 </p>
 
 Preferred style:
@@ -62,8 +62,8 @@ Avoid comments inside `With ... End With` blocks unless absolutely necessary. Th
 ## 🧹 Error handling
 
 <p align="left">
-  <img alt="Errors" src="https://img.shields.io/badge/errors-explicit_policy-orange">
-  <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-fail_safe-blue">
+  <img alt="Errors" src="https://img.shields.io/badge/Errors-Explicit_policy-orange">
+  <img alt="Cleanup" src="https://img.shields.io/badge/Cleanup-Fail_safe-blue">
 </p>
 
 Use controlled error handling for routines that can fail meaningfully:
@@ -85,8 +85,8 @@ Always make the error policy clear in the header.
 ## 🧩 Naming
 
 <p align="left">
-  <img alt="Naming" src="https://img.shields.io/badge/naming-semantic_prefixes-217346">
-  <img alt="Consistency" src="https://img.shields.io/badge/consistency-important-blue">
+  <img alt="Naming" src="https://img.shields.io/badge/Naming-Semantic_prefixes-217346">
+  <img alt="Consistency" src="https://img.shields.io/badge/Consistency-Important-blue">
 </p>
 
 Common conventions:
@@ -110,8 +110,8 @@ Keep technical names stable unless there is a strong reason to break compatibili
 ## 🔒 Public vs private
 
 <p align="left">
-  <img alt="Visibility" src="https://img.shields.io/badge/visibility-intentional-217346">
-  <img alt="API" src="https://img.shields.io/badge/API-minimal-blue">
+  <img alt="Visibility" src="https://img.shields.io/badge/Visibility-Intentional-217346">
+  <img alt="API" src="https://img.shields.io/badge/API-Minimal-blue">
 </p>
 
 Expose only what users or integration code need to call.
@@ -128,8 +128,8 @@ Recommended:
 ## ✅ Style checklist
 
 <p align="left">
-  <img alt="Checklist" src="https://img.shields.io/badge/checklist-style-brightgreen">
-  <img alt="Review" src="https://img.shields.io/badge/review-before_commit-orange">
+  <img alt="Checklist" src="https://img.shields.io/badge/Checklist-Style-brightgreen">
+  <img alt="Review" src="https://img.shields.io/badge/Review-Before_commit-orange">
 </p>
 
 - ✅ `Option Explicit`
