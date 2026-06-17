@@ -61,6 +61,24 @@ Use when:
 - the VBA project was reset
 - demo workbook state became stale
 
+### `DP_Preload`
+
+Loads `UF_DatePicker` once and keeps it hidden so the first real open is instant. This is a **best-effort startup optimization** — if preload fails it is suppressed through a fail-safe path and never blocks normal use.
+
+Internally it:
+
+- ensures DatePicker settings and manager infrastructure are available
+- loads the form and hides it defensively when the load succeeds
+
+Use from:
+
+```vb
+Workbook_Open      ' after DP_Start, to warm the form
+manual startup macro
+```
+
+Pair with `DP_Hide` to keep the form warm between uses instead of fully closing it.
+
 ---
 
 ## 🖱️ Opening and closing
@@ -92,6 +110,12 @@ Thin public helper intended for explicit ActiveCell-based open actions.
 ### `DP_Close`
 
 Closes the DatePicker form and performs related form/timer cleanup.
+
+### `DP_Hide`
+
+Hides the DatePicker form instead of unloading it, keeping it loaded and **available for fast reuse**. Use it where you previously relied on a full close but want the next open to be instant.
+
+`DP_Hide` complements `DP_Preload`: preload warms the form, `DP_Hide` keeps it warm. Use `DP_Close` when you do want the form torn down and timers cleaned up.
 
 ---
 
