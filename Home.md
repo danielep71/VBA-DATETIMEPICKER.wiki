@@ -37,8 +37,8 @@ The repository is intentionally more than a UserForm. It contains a small runtim
 ## 🗺️ Recommended reading path
 
 <p align="left">
-  <img alt="Path" src="https://img.shields.io/badge/path-new_users_to_maintainers-blue">
-  <img alt="Depth" src="https://img.shields.io/badge/depth-progressive-brightgreen">
+  <img alt="Path" src="https://img.shields.io/badge/Path-New_users_to_maintainers-blue">
+  <img alt="Depth" src="https://img.shields.io/badge/Depth-Progressive-brightgreen">
 </p>
 
 For a first pass, read the pages in this order:
@@ -56,9 +56,9 @@ For a first pass, read the pages in this order:
 ## 🧭 Naming convention
 
 <p align="left">
-  <img alt="Naming" src="https://img.shields.io/badge/naming-stable_identifiers-lightgrey">
-  <img alt="User_Facing" src="https://img.shields.io/badge/caption-Date_%2F_Time_Picker-217346">
-  <img alt="Compatibility" src="https://img.shields.io/badge/compatibility-VBA_DATETIMEPICKER-blue">
+  <img alt="Naming" src="https://img.shields.io/badge/Naming-Stable_identifiers-lightgrey">
+  <img alt="User_Facing" src="https://img.shields.io/badge/Caption-Date_%2F_Time_Picker-217346">
+  <img alt="Compatibility" src="https://img.shields.io/badge/Compatibility-VBA_DATETIMEPICKER-blue">
 </p>
 
 The preferred user-facing name is:
@@ -81,15 +81,15 @@ Do not rename registry keys, command-bar tags, module names, class names, or pub
 ## 🧱 Core design principles
 
 <p align="left">
-  <img alt="Design" src="https://img.shields.io/badge/design-Excel_first-217346">
-  <img alt="Safety" src="https://img.shields.io/badge/safety-defensive_cleanup-blue">
-  <img alt="Maintainability" src="https://img.shields.io/badge/maintainability-modular-6f42c1">
+  <img alt="Design" src="https://img.shields.io/badge/Design-Excel_first-217346">
+  <img alt="Safety" src="https://img.shields.io/badge/Safety-Defensive_cleanup-blue">
+  <img alt="Maintainability" src="https://img.shields.io/badge/Maintainability-Modular-6f42c1">
 </p>
 
 - 📌 **Modeless by default** — the user can keep working in Excel while the picker remains open
 - 🧠 **Manager-driven integration** — Excel events are owned by a dedicated manager class
 - 🧩 **Runtime UI composition** — the form builds and reuses its controls at runtime
-- 🧹 **Hard-boundary cleanup** — save, print, close, deactivate, and teardown paths clear transient UI
+- 🧹 **Hard-boundary cleanup** — save, print, close, deactivate, and teardown paths, clear transient UI
 - ⚙️ **Persisted settings** — user preferences are stored through VBA registry persistence
 - ⌨️ **Mouse + keyboard workflow** — the component supports both point-and-click and keyboard users
 - 🛡️ **Enterprise-friendly VBA** — explicit error policies, reentrancy guards, and defensive cleanup are central
@@ -99,8 +99,8 @@ Do not rename registry keys, command-bar tags, module names, class names, or pub
 ## 📚 Wiki pages
 
 <p align="left">
-  <img alt="Pages" src="https://img.shields.io/badge/pages-complete_set-orange">
-  <img alt="Usage" src="https://img.shields.io/badge/usage-GitHub_Wiki-blue">
+  <img alt="Pages" src="https://img.shields.io/badge/Pages-Complete_set-orange">
+  <img alt="Usage" src="https://img.shields.io/badge/Usage-GitHub_Wiki-blue">
 </p>
 
 Use the sidebar for navigation. If you are publishing these files to GitHub Wiki, copy each `.md` file into the wiki repository using the same filename.
@@ -109,15 +109,17 @@ Use the sidebar for navigation. If you are publishing these files to GitHub Wiki
 ## 🆕 Recent integration additions
 
 <p align="left">
-  <img alt="Ribbon" src="https://img.shields.io/badge/new-Ribbon_callbacks-217346">
-  <img alt="Demo" src="https://img.shields.io/badge/new-demo_sheet_toggle-blue">
-  <img alt="Drag" src="https://img.shields.io/badge/new-borderless_drag-6f42c1">
+  <img alt="Ribbon" src="https://img.shields.io/badge/New-Ribbon_callbacks-217346">
+  <img alt="Demo" src="https://img.shields.io/badge/New-Demo_sheet_toggle-blue">
+  <img alt="Drag" src="https://img.shields.io/badge/New-Borderless_drag-6f42c1">
 </p>
 
 This wiki version reflects the latest integration model:
 
 - 🎛️ Ribbon callbacks for **Show Picker**, **Repair Runtime**, and **Demo**
-- ⌨️ global launch shortcut through **Ctrl + Shift + D**
-- 🪟 optional borderless UserForm movement through a custom drag surface
-- 📘 demo-sheet lifecycle using **VeryHidden on open / close** and a **Ribbon toggle** for showing or hiding the demo sheet
-- 💾 no demo-sheet hiding on save, to avoid disrupting AutoSave workflows
+- ⌨️ Global launch shortcut through **Ctrl + Shift + D**
+- 🪟 Optional borderless UserForm movement through a custom drag surface
+- 📘 Demo-sheet lifecycle using **VeryHidden on open / close** and a **Ribbon toggle** for showing or hiding the demo sheet
+- 💾 No demo-sheet hiding on save, to avoid disrupting AutoSave workflows
+
+
