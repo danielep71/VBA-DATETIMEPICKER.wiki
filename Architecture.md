@@ -1,20 +1,20 @@
 # 🏗️ Architecture
 
 <p align="left">
-  <img alt="Architecture" src="https://img.shields.io/badge/architecture-manager_module_form_hooks_ribbon-6f42c1">
-  <img alt="Pattern" src="https://img.shields.io/badge/pattern-separation_of_concerns-217346">
-  <img alt="Runtime" src="https://img.shields.io/badge/runtime-Excel_integrated-blue">
+  <img alt="Architecture" src="https://img.shields.io/badge/Architecture-Manager_module_form_hooks_ribbon-6f42c1">
+  <img alt="Pattern" src="https://img.shields.io/badge/Pattern-Separation_of_concerns-217346">
+  <img alt="Runtime" src="https://img.shields.io/badge/Runtime-Excel_integrated-blue">
 </p>
 
-The Date / Time Picker is organized as a small Excel/VBA runtime component, not a single monolithic UserForm.
+The Date / Time Picker is organized as a small Excel/VBA runtime component rather than a single monolithic UserForm.
 
 ---
 
 ## 🧱 Component map
 
 <p align="left">
-  <img alt="Map" src="https://img.shields.io/badge/map-core_components-217346">
-  <img alt="Layers" src="https://img.shields.io/badge/layers-runtime_plus_Ribbon-blue">
+  <img alt="Map" src="https://img.shields.io/badge/Map-Core_components-217346">
+  <img alt="Layers" src="https://img.shields.io/badge/Layers-Runtime_plus_Ribbon-blue">
 </p>
 
 ```mermaid
@@ -39,8 +39,8 @@ flowchart TD
 ## 🧭 Responsibility split
 
 <p align="left">
-  <img alt="Design" src="https://img.shields.io/badge/design-clear_ownership-217346">
-  <img alt="Maintainability" src="https://img.shields.io/badge/maintainability-high-brightgreen">
+  <img alt="Design" src="https://img.shields.io/badge/Design-Clear_ownership-217346">
+  <img alt="Maintainability" src="https://img.shields.io/badge/Maintainability-High-brightgreen">
 </p>
 
 ### `M_DatePicker.bas`
@@ -102,8 +102,8 @@ Owns runtime label events:
 ## 🔁 Runtime sequence
 
 <p align="left">
-  <img alt="Sequence" src="https://img.shields.io/badge/sequence-startup_to_selection-217346">
-  <img alt="Events" src="https://img.shields.io/badge/events-Application_level-orange">
+  <img alt="Sequence" src="https://img.shields.io/badge/Sequence-Startup_to_selection-217346">
+  <img alt="Events" src="https://img.shields.io/badge/Events-Application_level-orange">
 </p>
 
 Typical startup:
@@ -159,18 +159,18 @@ UF_DP_AfterSuccessfulSelection
 ## 🧹 Cleanup architecture
 
 <p align="left">
-  <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-layered-orange">
-  <img alt="Artifacts" src="https://img.shields.io/badge/artifacts-transient-blue">
+  <img alt="Cleanup" src="https://img.shields.io/badge/Cleanup-Layered-orange">
+  <img alt="Artifacts" src="https://img.shields.io/badge/Artifacts-Transient-blue">
 </p>
 
 Transient artifacts include:
 
-- modeless UserForm
-- live-clock timer
-- right-click menu entries
-- keyboard shortcut assignment
-- in-grid worksheet shapes
-- manager event hooks
+- Modeless UserForm
+- Live-clock timer
+- Right-click menu entries
+- Keyboard shortcut assignment
+- In-grid worksheet shapes
+- Manager event hooks
 
 Cleanup is intentionally layered:
 
@@ -188,18 +188,45 @@ Ribbon demo toggle      → show visible demo sheet, or hide it if already visib
 ## 🧠 Why this is not a modal calendar widget
 
 <p align="left">
-  <img alt="Rationale" src="https://img.shields.io/badge/rationale-enterprise_workbooks-217346">
-  <img alt="UX" src="https://img.shields.io/badge/UX-worksheet_native-blue">
+  <img alt="Rationale" src="https://img.shields.io/badge/Rationale-Enterprise_workbooks-217346">
+  <img alt="UX" src="https://img.shields.io/badge/UX-Worksheet_native-blue">
 </p>
 
 A modal calendar widget is simpler, but less useful in real Excel workflows. This project is designed for:
 
-- repeated cell-by-cell date entry
-- modeless operation
-- context-sensitive activation
-- safe cleanup in workbooks with many sheets
-- settings persistence
-- keyboard access
-- controlled integration with Excel UI surfaces
+- Repeated cell-by-cell date entry
+- Modeless operation
+- Context-sensitive activation
+- Safe cleanup in workbooks with many sheets
+- Settings persistence
+- Keyboard access
+- Controlled integration with Excel UI surfaces
 
 The architecture is therefore intentionally broader than a standalone UserForm.
+
+---
+
+## 🗂️ Why the module is a single file
+
+<p align="left">
+  <img alt="Rationale" src="https://img.shields.io/badge/Rationale-Import_friction-217346">
+  <img alt="Trade-off" src="https://img.shields.io/badge/Trade--off-Deliberate-blueviolet">
+</p>
+
+`M_DatePicker.bas` is large and could be split into several smaller modules that would be easier
+to navigate and maintain. It is kept as a **single module on purpose**.
+
+The project's primary goal is to be usable in **locked-down environments where add-ins cannot be
+installed** — the picker is embedded by importing its source directly into a workbook. Every
+additional `.bas` is another manual `File → Import File…` step for the person doing that, and
+another file they can forget, misplace, or import in the wrong order. Keeping the runtime in one
+module:
+
+- Minimizes the number of files to import when embedding the picker
+- Removes any risk of a partial or out-of-order import
+- Keeps the embeddable surface as small as possible
+
+This is a deliberate trade-off: it accepts higher maintenance effort inside the module
+(navigation, refactoring) in exchange for the lowest possible import friction for users who
+cannot install an add-in. The in-file banner doc-blocks and section dividers exist partly to
+offset that maintenance cost.
