@@ -1,11 +1,11 @@
 # 📦 Installation and Import
 
 <p align="left">
-  <img alt="Install" src="https://img.shields.io/badge/install-source_import-217346">
-  <img alt="Add-in" src="https://img.shields.io/badge/add--in-.xlam_available-6f42c1">
-  <img alt="Project" src="https://img.shields.io/badge/project-Excel_VBA-blue">
-  <img alt="Compatibility" src="https://img.shields.io/badge/compatibility-workbook_or_addin-6f42c1">
-  <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-optional-orange">
+  <img alt="Install" src="https://img.shields.io/badge/Install-Source_import-217346">
+  <img alt="Add-in" src="https://img.shields.io/badge/Add--in-.xlam_available-6f42c1">
+  <img alt="Project" src="https://img.shields.io/badge/Project-Excel_VBA-blue">
+  <img alt="Compatibility" src="https://img.shields.io/badge/Compatibility-Workbook_or_addin-6f42c1">
+  <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-Optional-orange">
 </p>
 
 This page explains how to import the Date / Time Picker into an Excel VBA project and preserve the source layout cleanly in GitHub.
@@ -15,8 +15,8 @@ This page explains how to import the Date / Time Picker into an Excel VBA projec
 ## 🗂️ Recommended repository structure
 
 <p align="left">
-  <img alt="Structure" src="https://img.shields.io/badge/structure-src_demo_assets-217346">
-  <img alt="Source_Control" src="https://img.shields.io/badge/source_control-GitHub_ready-blue">
+  <img alt="Structure" src="https://img.shields.io/badge/Structure-src+demo+assets-217346">
+  <img alt="Source_Control" src="https://img.shields.io/badge/Source_control-GitHub_ready-blue">
 </p>
 
 Recommended layout:
@@ -52,8 +52,8 @@ The `.frx` file is only present when the form export needs binary companion stor
 ## 📥 Import order
 
 <p align="left">
-  <img alt="Import" src="https://img.shields.io/badge/import-safe_order-brightgreen">
-  <img alt="Forms" src="https://img.shields.io/badge/forms-with_frx-orange">
+  <img alt="Import" src="https://img.shields.io/badge/Import-Safe_order-brightgreen">
+  <img alt="Forms" src="https://img.shields.io/badge/Forms-With_frx-orange">
 </p>
 
 A safe import order is:
@@ -82,12 +82,12 @@ Then select each exported source file.
 ## 🧩 Installing the prebuilt add-in (`.xlam`)
 
 <p align="left">
-  <img alt="Add-in" src="https://img.shields.io/badge/add--in-.xlam-6f42c1">
-  <img alt="Audience" src="https://img.shields.io/badge/audience-end_users-217346">
-  <img alt="Source" src="https://img.shields.io/badge/source-no_VBA_needed-blue">
+  <img alt="Add-in" src="https://img.shields.io/badge/Add--in-.xlam-6f42c1">
+  <img alt="Audience" src="https://img.shields.io/badge/Audience-End_users-217346">
+  <img alt="Source" src="https://img.shields.io/badge/Source-No_VBA_needed-blue">
 </p>
 
-For end users who want the picker available across Excel without importing source, install the packaged add-in instead:
+For end users who want the picker available across Excel without importing the source, install the packaged add-in instead:
 
 1. Download `DATETIMEPICKER.xlam` from the [latest release](https://github.com/danielep71/vba-datetimepicker/releases/latest).
 2. Right-click the file → **Properties** → tick **Unblock** → **OK** (clears the downloaded-from-internet block that otherwise prevents macros from running).
@@ -101,8 +101,8 @@ The `.xlam` is a binary build artifact and is **not tracked in source control** 
 ## 🎛️ Optional RibbonX import
 
 <p align="left">
-  <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-optional-217346">
-  <img alt="Callbacks" src="https://img.shields.io/badge/callbacks-standard_module-blue">
+  <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-Optional-217346">
+  <img alt="Callbacks" src="https://img.shields.io/badge/Callbacks-Standard_module-blue">
 </p>
 
 Ribbon support has two parts:
@@ -136,9 +136,9 @@ Do not hide the demo sheet during `Workbook_BeforeSave` if AutoSave is used, bec
 ## 🧱 Class instancing
 
 <p align="left">
-  <img alt="Class" src="https://img.shields.io/badge/class-cDatePickerManager-6f42c1">
-  <img alt="Instancing" src="https://img.shields.io/badge/instancing-Private_recommended-217346">
-  <img alt="Scope" src="https://img.shields.io/badge/scope-internal_controller-blue">
+  <img alt="Class" src="https://img.shields.io/badge/Class-cDatePickerManager-6f42c1">
+  <img alt="Instancing" src="https://img.shields.io/badge/Instancing-Private_recommended-217346">
+  <img alt="Scope" src="https://img.shields.io/badge/Scope-Internal_controller-blue">
 </p>
 
 If `cDatePickerManager` is intended to be internal to the workbook/add-in, set its class module property:
@@ -162,8 +162,8 @@ Keep the manager exposed only if you intentionally provide it as a public automa
 ## 🧪 Compile immediately after import
 
 <p align="left">
-  <img alt="Validation" src="https://img.shields.io/badge/validation-compile_first-orange">
-  <img alt="Safety" src="https://img.shields.io/badge/safety-catch_missing_names-blue">
+  <img alt="Validation" src="https://img.shields.io/badge/Validation-Compile_first-orange">
+  <img alt="Safety" src="https://img.shields.io/badge/Safety-Catch_missing_names-blue">
 </p>
 
 After import, run:
@@ -186,11 +186,11 @@ Compilation should catch:
 ## 🧷 References
 
 <p align="left">
-  <img alt="References" src="https://img.shields.io/badge/references-standard_Excel-217346">
-  <img alt="MSForms" src="https://img.shields.io/badge/MSForms-required-blue">
+  <img alt="References" src="https://img.shields.io/badge/References-Standard_Excel-217346">
+  <img alt="MSForms" src="https://img.shields.io/badge/MSForms-Required-blue">
 </p>
 
-The project depends on the normal Excel VBA environment and MSForms. Typical references include:
+The project depends on the standard Excel VBA environment and MS Forms. Typical references include:
 
 ```text
 Visual Basic For Applications
@@ -207,8 +207,8 @@ The Forms reference is normally added automatically when a UserForm is present.
 ## 🧹 After import cleanup
 
 <p align="left">
-  <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-recommended-brightgreen">
-  <img alt="Runtime" src="https://img.shields.io/badge/runtime-fresh_start-217346">
+  <img alt="Cleanup" src="https://img.shields.io/badge/Cleanup-Recommended-brightgreen">
+  <img alt="Runtime" src="https://img.shields.io/badge/Runtime-Fresh_start-217346">
 </p>
 
 After importing or replacing source files:
@@ -218,3 +218,27 @@ DP_RepairRuntime
 ```
 
 This is a useful first-run command because it resets the manager, re-enables events, purges stale grid icons, and refreshes the current worksheet context.
+
+---
+
+## ❓ "I can run macros but can't install add-ins"
+
+<p align="left">
+  <img alt="Scenario" src="https://img.shields.io/badge/Scenario-Locked--down_machine-orange">
+  <img alt="Answer" src="https://img.shields.io/badge/Use-Source_import-217346">
+</p>
+
+This is exactly the situation the source-import path is built for.
+
+**Recommended:** use the **source-import path** (Option 1 above). It needs no installation, no
+admin rights, and no special configuration — if your environment lets you run macros, importing
+the source just works. This is the path to rely on and to share with colleagues, because it
+depends on nothing beyond macro support.
+
+**About the add-in:** the `.xlam` requires the ability to register an Excel add-in, which managed
+environments often block. Excel does provide a built-in option to auto-load files at startup
+(`File → Options → Advanced → "At startup, open all files in"`), and on some setups an `.xlam`
+placed in that folder will load from there. Whether that option is available — and whether it is
+appropriate to use — depends entirely on your environment and your organization's IT policy, which
+you should follow. Treat it as environment-specific, not a supported or guaranteed method. The
+source-import path is the dependable answer.
