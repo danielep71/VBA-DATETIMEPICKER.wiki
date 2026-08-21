@@ -6,6 +6,12 @@
   <img alt="Role" src="https://img.shields.io/badge/role-orchestration-blue">
 </p>
 
+> ⚠️ The `Application.EnableEvents` behavior described on this page is
+> changing in v1.1.1 — see
+> [#2](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/2).
+
+---
+
 `cDatePickerManager` is the controller that connects the Date / Time Picker to Excel's runtime context.
 
 ---

@@ -6,6 +6,12 @@
   <img alt="Module" src="https://img.shields.io/badge/module-M_DatePicker-6f42c1">
 </p>
 
+> ⚠️ The `Application.EnableEvents` behavior described on this page is
+> changing in v1.1.1 — see
+> [#2](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/2).
+
+---
+
 This page summarizes the public routines most users and integrators should call. Internal helpers are intentionally omitted unless they are useful for lifecycle or troubleshooting.
 
 ---

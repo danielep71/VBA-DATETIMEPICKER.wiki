@@ -12,6 +12,24 @@
   <img alt="Status" src="https://img.shields.io/badge/Wiki-GitHub_Ready-orange">
 </p>
 
+> ### ⚠️ Pending verification against v1.1.1
+>
+> These pages were written for **v1.1.0** and are broadly accurate for it.
+> Two known issues while `v1.1.1` is in progress:
+>
+> - **`Public-API` and `Manager-and-Events`** describe
+>   `M_Picker_EnsureManager` forcing `Application.EnableEvents = True`.
+>   This behavior is being changed — see
+>   [#2](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/2).
+> - **Some file paths are out of date.** The Ribbon layout is
+>   `src/ribbon/customUI14.xml`; the demo workbook is
+>   `demo/DATEPICKER.xlsm`.
+>
+> A full pass against `v1.1.1` is tracked in
+> [#17](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/17).
+
+---
+
 > 📅 A modern, reusable, worksheet-friendly **Date / Time Picker** for Excel VBA, designed around modeless interaction, in-grid activation, keyboard support, Ribbon callbacks, borderless drag support, settings persistence, and defensive workbook lifecycle cleanup.
 
 ---
