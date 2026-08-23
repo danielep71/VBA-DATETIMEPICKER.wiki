@@ -33,7 +33,7 @@ VBA-DATETIMEPICKER/
 │  │  ├─ UF_DatePicker.frm
 │  │  └─ UF_DatePicker.frx
 │  └─ ribbon/
-│     └─ customUI.xml          # optional RibbonX layout
+│     └─ customUI14.xml          # optional RibbonX layout
 ├─ demo/
 │  └─ DatePicker Demo.xlsm
 ├─ assets/
@@ -65,7 +65,7 @@ A safe import order is:
 5. Ensure `UF_DatePicker.frx` is in the same folder during import if present
 6. Compile the VBA project
 7. Add workbook lifecycle hooks
-8. Add RibbonX `customUI.xml` if Ribbon buttons are required
+8. Add RibbonX `customUI14.xml` if Ribbon buttons are required
 9. Run `DP_Start`
 
 In the VBE, use:
@@ -109,7 +109,7 @@ Ribbon support has two parts:
 
 ```text
 VBA callbacks      → Public Sub procedures in a standard module
-Ribbon layout      → customUI.xml inside the workbook or add-in package
+Ribbon layout      → customUI14.xml inside the workbook or add-in package
 ```
 
 The VBA callbacks should remain public and thin:

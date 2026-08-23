@@ -244,7 +244,7 @@ Right-click disabled + in-grid icon disabled + keyboard disabled
     → force keyboard fallback on
 ```
 
-Ribbon callbacks are not a persisted setting in the same sense. They are available when the workbook or add-in includes matching RibbonX `customUI.xml`.
+Ribbon callbacks are not a persisted setting in the same sense. They are available when the workbook or add-in includes matching RibbonX `customUI14.xml`.
 
 ---
 

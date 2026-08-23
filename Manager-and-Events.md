@@ -6,10 +6,6 @@
   <img alt="Role" src="https://img.shields.io/badge/role-orchestration-blue">
 </p>
 
-> ⚠️ The `Application.EnableEvents` behavior described on this page is
-> changing in v1.1.1 — see
-> [#2](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/2).
-
 ---
 
 `cDatePickerManager` is the controller that connects the Date / Time Picker to Excel's runtime context.
@@ -52,13 +48,21 @@ The manager stores a `WithEvents` reference to Excel Application. It can only re
 Application.EnableEvents = True
 ```
 
-Recommended invariant:
+`M_Picker_EnsureManager` **preserves** the caller's event state. It reports what
+it found through its `EventsDisabledByCaller` output and changes nothing:
 
 ```text
-M_Picker_EnsureManager must ensure Application.EnableEvents = True
+M_Picker_EnsureManager must not alter Application.EnableEvents
 ```
 
-This avoids the dangerous condition where `gDP_Manager.Is_Hooked = True` but Excel events are globally disabled.
+A macro that has deliberately suppressed events keeps them suppressed across the
+call. That does mean `gDP_Manager.Is_Hooked = True` while events are globally
+disabled is a reachable state — the manager is hooked but receives no callbacks
+until the caller restores events. That is the caller's decision to make, not the
+component's.
+
+`DP_RepairRuntime` is the only routine that deliberately re-enables events, and
+it exists for exactly the case where something else left them off.
 
 ---
 
@@ -194,7 +198,7 @@ The manager remains responsible for Application-level events and high-frequency 
 
 - ✅ manager is created by `M_Picker_EnsureManager`
 - ✅ manager confirms it is hooked through `Is_Hooked`
-- ✅ `Application.EnableEvents` is forced on during bootstrap or repair
+- ✅ `Application.EnableEvents` is preserved during bootstrap and re-enabled only by `DP_RepairRuntime`
 - ✅ selection refresh uses hide/move/reuse icon policy
 - ✅ hard boundaries purge transient artifacts
 - ✅ no UserForm layout logic is embedded in the manager

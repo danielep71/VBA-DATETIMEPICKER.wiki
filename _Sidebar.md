@@ -20,4 +20,4 @@
 - 🛟 [Troubleshooting](Troubleshooting)
 - 🚢 [Release Checklist](Release-Checklist)
 - 🧾 [Coding Style](Coding-Style)
-- 📘 [Wiki Upload Guide](Wiki-Upload-Guide)
+- 🗒️ [Update Notes](UPDATE_NOTES)

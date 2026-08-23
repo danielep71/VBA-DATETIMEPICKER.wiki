@@ -31,7 +31,7 @@ src/classes/cDatePickerManager.cls
 src/classes/cDatePickerLabelHook.cls
 src/forms/UF_DatePicker.frm
 src/forms/UF_DatePicker.frx    # include if your exported form created one
-src/ribbon/customUI.xml       # optional RibbonX layout
+src/ribbon/customUI14.xml       # optional RibbonX layout
 ```
 
 If your exported form references a `.frx` companion file, keep the `.frm` and `.frx` together. GitHub source control should preserve both.

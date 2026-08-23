@@ -38,7 +38,7 @@ The callbacks should stay thin. They should not duplicate calendar logic, write-
 ## 🧾 Example RibbonX mapping
 
 <p align="left">
-  <img alt="RibbonX" src="https://img.shields.io/badge/XML-customUI.xml-217346">
+  <img alt="RibbonX" src="https://img.shields.io/badge/XML-customUI14.xml-217346">
   <img alt="Office" src="https://img.shields.io/badge/schema-2009%2F07-blue">
 </p>
 

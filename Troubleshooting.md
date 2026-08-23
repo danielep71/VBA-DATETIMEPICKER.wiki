@@ -252,13 +252,13 @@ Likely causes:
 
 - RibbonX `onAction` name does not exactly match the public VBA procedure
 - Callback is not in a standard module
-- Workbook/add-in does not include the expected RibbonX `customUI.xml`
+- Workbook/add-in does not include the expected RibbonX `customUI14.xml`
 - Office object library / `IRibbonControl` signature mismatch
 
 Fix:
 
 ```text
-Confirm customUI.xml onAction="Ribbon_ShowPicker"
+Confirm customUI14.xml onAction="Ribbon_ShowPicker"
 Confirm Public Sub Ribbon_ShowPicker(ByVal Control As IRibbonControl)
 Compile the VBA project
 ```
