@@ -8,8 +8,6 @@
 </p>
 
 > **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
->
-> ⚠️ Partially reviewed: registry scope is pending #26.
 
 The Date / Time Picker stores user preferences through standard VBA registry persistence. Settings are loaded into public module-level state, used by the manager and form, and persisted by explicit settings actions.
 
@@ -34,7 +32,63 @@ The legacy application name is intentionally stable:
 DP_SETTINGS_APP_NAME = "VBA_DATETIMEPICKER"
 ```
 
-Do not rename this key unless you intentionally want to reset or migrate persisted user settings.
+Do not rename this constant. It is the default application name and changing it
+would orphan every existing user's settings.
+
+### Persistence is scoped to the Windows user
+
+By default **every** DatePicker deployment under one Windows account reads and
+writes that single location. Two workbooks that never run at the same time can
+still change each other's saved preferences, because loading settings normalizes
+and re-saves them — so merely reading rewrites the shared location.
+
+Some of what is stored is a reasonable user-wide preference: first day of week,
+local names, weekend highlighting. Some describes one deployment: the right-click
+entry, the in-grid icon, the keyboard shortcut, WinAPI styling, and the holiday
+callback name, which the picker later executes through `Application.Run`.
+
+### Isolating one deployment
+
+Configure a namespace **before anything loads settings**, which includes ordinary
+`DP_Start`:
+
+```vb
+M_Settings_SetNamespace "TreasuryTool"
+```
+
+That deployment then persists under:
+
+```text
+HKCU\Software\VB and VBA Program Settings\VBA_DATETIMEPICKER__TreasuryTool
+```
+
+```text
+no namespace configured   VBA_DATETIMEPICKER            unchanged from earlier releases
+namespace "TreasuryTool"  VBA_DATETIMEPICKER__TreasuryTool
+```
+
+Four points worth knowing:
+
+- **The default is unchanged.** Configure nothing and the add-in reads and writes
+  exactly where it always did.
+- **The namespace locks once settings load.** Changing it afterwards is refused,
+  because values read from one namespace would then be written into another.
+- **A new namespace starts from defaults.** Nothing is copied from the shared
+  location — importing it would carry across the very settings the namespace
+  exists to separate, the holiday callback included.
+- **You choose the namespace.** It is never derived from the workbook name or
+  path, which change on rename, move or copy and would make settings appear to
+  vanish. The release version is not used either, which would make every upgrade
+  look like a reset.
+
+`M_Settings_GetNamespace` returns the configured value; an empty string means the
+legacy shared scope.
+
+> [!NOTE]
+> A settings namespace is **persistent** and deliberately survives Excel. The
+> one-provider lease is **runtime** state that dies with the process. They are
+> different identities with different lifetimes, and neither is used as the
+> other.
 
 ---
 
@@ -147,7 +201,10 @@ M_Settings_SetEnableKeyboardShortcut True
 M_Settings_SetUseWinAPI True
 ```
 
-The settings panel protects users from disabling every visible/manual entry point. If right-click and in-grid icon are disabled, the keyboard shortcut fallback should remain enabled.
+The settings panel no longer protects users from disabling every interactive
+entry point, because doing so meant taking a session-wide key binding on their
+behalf. Disabling all three is a permitted configuration; the picker is then
+opened through `DP_Show`, `Ribbon_ShowPicker`, or a caller-supplied button.
 
 ---
 
@@ -230,7 +287,7 @@ DP_RepairRuntime
 
 <p align="left">
   <img alt="Shortcut" src="https://img.shields.io/badge/shortcut-Ctrl_%2B_Shift_%2B_D-217346">
-  <img alt="Fallback" src="https://img.shields.io/badge/fallback-prevents_dead_access-blue">
+  <img alt="Opt-in" src="https://img.shields.io/badge/binding-explicit_opt--in-blue">
 </p>
 
 The default global launch shortcut is:
@@ -239,14 +296,28 @@ The default global launch shortcut is:
 Ctrl + Shift + D
 ```
 
-The keyboard shortcut acts as a fallback entry point when visual or contextual access paths are disabled.
-
-Policy:
+The shortcut is bound **only** when the setting is enabled. Disabling the
+right-click entry and the in-grid icon does not enable it.
 
 ```text
-Right-click disabled + in-grid icon disabled + keyboard disabled
-    → force keyboard fallback on
+keyboard enabled explicitly   the DatePicker may bind Ctrl + Shift + D
+keyboard disabled             it never binds, whatever else is disabled
 ```
+
+An earlier release forced the setting on when both other access paths were
+disabled, to avoid a configuration with no entry point. `Application.OnKey` is a
+session-wide binding, so that rule took the key — possibly from another add-in —
+on behalf of a user who had turned the shortcut off.
+
+Zero built-in interactive access paths is now a permitted configuration. The
+picker is then opened through `DP_Show`, `Ribbon_ShowPicker`, or a caller-supplied
+button.
+
+> [!NOTE]
+> Excel exposes no way to read the current `Application.OnKey` assignment.
+> Enabling the shortcut may silently replace a binding another workbook or add-in
+> made, and disabling it restores Excel's **default** handling rather than what
+> was displaced.
 
 Ribbon callbacks are not a persisted setting in the same sense. They are available when the workbook or add-in includes matching RibbonX `customUI14.xml`.
 

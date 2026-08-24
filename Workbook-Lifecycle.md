@@ -7,8 +7,6 @@
 </p>
 
 > **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
->
-> ⚠️ Partially reviewed: single-provider rule is pending #37.
 
 The workbook lifecycle should be thin. Let the manager own high-frequency Excel interaction, and let workbook events start or stop the component safely.
 
@@ -41,6 +39,15 @@ Do **not** add workbook-level `SelectionChange` logic for the DatePicker. The ma
   <img alt="Event" src="https://img.shields.io/badge/event-Workbook_Open-217346">
   <img alt="Action" src="https://img.shields.io/badge/action-DP_Start-blue">
 </p>
+
+`DP_Start` claims the one-provider lease before registering anything
+application-wide. If another DatePicker copy already owns the Excel session, it
+explains and exits without touching the shortcut, the menu or the icons — so a
+workbook that opens second simply has no picker, rather than displacing the one
+that is already running.
+
+If this deployment needs its own persisted settings, call
+`M_Settings_SetNamespace` **before** `DP_Start`, which loads them.
 
 Recommended:
 

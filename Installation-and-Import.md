@@ -9,8 +9,6 @@
 </p>
 
 > **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
->
-> ⚠️ Partially reviewed: single-provider rule is pending #37.
 
 This page explains how to import the Date / Time Picker into an Excel VBA project and preserve the source layout cleanly in GitHub.
 
@@ -99,6 +97,59 @@ For end users who want the picker available across Excel without importing the s
 4. The picker is then available through its Ribbon button, right-click entry, and `Ctrl + Shift + D` in every workbook.
 
 The `.xlam` is a binary build artifact and is **not tracked in source control** — it is published only as a release asset. To embed the picker inside a workbook you redistribute, use the source-import path above so the code travels with your file.
+
+---
+
+## 🔐 Only one copy per Excel session
+
+<p align="left">
+  <img alt="Rule" src="https://img.shields.io/badge/rule-one_provider-217346">
+  <img alt="Second copy" src="https://img.shields.io/badge/second_copy-refused-orange">
+</p>
+
+Do not run the add-in and an embedded copy at the same time, and do not open two
+embedded copies together.
+
+Every copy registers the same application-wide resources under the same fixed
+identifiers — the `Ctrl + Shift + D` binding, the right-click entry, the in-grid
+icon names. Two copies would each register the same things, and either one's
+shutdown would remove the other's.
+
+From `v1.2.0` this is enforced rather than advised. The first copy to start
+claims a **provider lease**; a second copy is refused with an explanation and
+registers nothing. A refused copy also cannot tear the owner down — `DP_Stop` and
+`DP_RepairRuntime` decline unless the caller can prove it owns the lease.
+
+The lease lives for the Excel process. Closing the owning workbook releases it;
+so does closing Excel.
+
+### The lease only protects v1.2.0 against v1.2.0
+
+A copy from before `v1.2.0` has no lease code. It registers unconditionally and
+never checks whether another copy owns the session:
+
+```text
+v1.2.0 + v1.2.0      second copy refused, owner protected
+v1.2.0 + older copy  no protection in either direction
+```
+
+A released build cannot be given a check it never had. If you run more than one
+copy, make sure both are `v1.2.0` or later.
+
+### Recovering a stranded lease
+
+Ownership is proved by a token in VBA module state, while the lease lives for the
+process. Resetting the VBA project — or re-importing a module — destroys the
+token and leaves the lease, after which every entry point refuses.
+
+Restarting Excel always clears it. If you are certain no other copy is running:
+
+```vb
+DP_ForceReleaseProviderLease
+```
+
+Use it only then: releasing a lease a live copy still owns lets a second copy
+acquire one, which is the configuration this prevents.
 
 ---
 

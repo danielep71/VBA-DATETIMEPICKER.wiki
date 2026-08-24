@@ -225,7 +225,10 @@ Validate all enabled entry points:
 - `DP_Show` opens picker
 - `DP_Click` opens picker
 
-Then disable right-click and in-grid icon. Confirm keyboard fallback remains enabled or is explicitly restored by settings logic.
+Then disable the right-click entry and the in-grid icon. Confirm the keyboard
+shortcut setting is **unchanged** — nothing re-enables it on the user's behalf.
+Disable the shortcut too and confirm all three stay disabled across a save and
+reload, which is the configuration `#42` made permissible.
 
 ---
 
