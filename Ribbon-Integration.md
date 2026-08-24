@@ -6,6 +6,8 @@
   <img alt="Standard Module" src="https://img.shields.io/badge/location-standard_module-orange">
 </p>
 
+> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+
 The Date / Time Picker can be exposed through Excel Ribbon buttons by mapping RibbonX `onAction` callbacks to public VBA procedures.
 
 Ribbon support is intentionally callback-based:

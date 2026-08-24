@@ -12,20 +12,24 @@
   <img alt="Status" src="https://img.shields.io/badge/Wiki-GitHub_Ready-orange">
 </p>
 
-> ### ⚠️ Pending verification against v1.1.1
+> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+
+> ### ⚠️ Partially verified against v1.2.0
 >
-> These pages were written for **v1.1.0** and are broadly accurate for it.
-> Two known issues while `v1.1.1` is in progress:
+> Navigation, file paths, the public API surface, and the write-back,
+> window-style, keyboard-shortcut and settings-namespace behavior have been
+> checked against `v1.2.0` source.
 >
-> - **`Public-API` and `Manager-and-Events`** describe
->   `M_Picker_EnsureManager` forcing `Application.EnableEvents = True`.
->   This behavior is being changed — see
->   [#2](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/2).
-> - **Some file paths are out of date.** The Ribbon layout is
->   `src/ribbon/customUI14.xml`; the demo workbook is
->   `demo/DATEPICKER.xlsm`.
+> Two areas are deliberately **not** yet updated, because the behavior they
+> describe is still being decided:
 >
-> A full pass against `v1.1.1` is tracked in
+> - **Registry and settings scope** — see
+>   [#26](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/26).
+> - **Running more than one DatePicker copy in one Excel session** — see
+>   [#37](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/37).
+>
+> Every page records the commit it was reviewed against. The final
+> source-to-wiki verification pass is tracked in
 > [#17](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/17).
 
 ---

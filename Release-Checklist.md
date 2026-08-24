@@ -6,6 +6,8 @@
   <img alt="Quality" src="https://img.shields.io/badge/Quality-Production_minded-blue">
 </p>
 
+> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+
 Use this checklist before publishing a new release or tagging a GitHub version.
 
 ---

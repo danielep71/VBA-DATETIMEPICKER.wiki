@@ -6,6 +6,8 @@
   <img alt="Fallback" src="https://img.shields.io/badge/Fallback-safe_noop-orange">
 </p>
 
+> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+
 A borderless UserForm looks cleaner, but removing the native title bar also removes the normal Windows drag surface. The Date / Time Picker can restore practical movement by assigning drag behavior to a custom passive header surface.
 
 ---

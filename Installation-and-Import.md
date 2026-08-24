@@ -8,6 +8,10 @@
   <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-Optional-orange">
 </p>
 
+> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+>
+> ⚠️ Partially reviewed: single-provider rule is pending #37.
+
 This page explains how to import the Date / Time Picker into an Excel VBA project and preserve the source layout cleanly in GitHub.
 
 ---

@@ -1,5 +1,7 @@
 # Wiki Update Notes
 
+> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+
 Updated for the latest DatePicker integration model.
 
 ## v1.1.0 — add-in distribution and lifecycle API

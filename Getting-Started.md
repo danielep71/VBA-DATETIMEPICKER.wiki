@@ -7,6 +7,8 @@
   <img alt="Audience" src="https://img.shields.io/badge/audience-Excel_VBA_developers-6f42c1">
 </p>
 
+> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+
 This page gives you the shortest safe path from imported source files to a working Date / Time Picker in Excel.
 
 > 💡 **Just want to use the picker, not develop with it?** You don't need the steps below. Install the prebuilt add-in instead — download `DATETIMEPICKER.xlam` from the [latest release](https://github.com/danielep71/vba-datetimepicker/releases/latest) and enable it (see the **Installing the prebuilt add-in** section of [Installation and Import](Installation-and-Import)). The rest of this page is for embedding the picker into your own VBA project.

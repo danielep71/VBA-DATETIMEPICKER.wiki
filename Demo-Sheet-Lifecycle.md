@@ -6,6 +6,8 @@
   <img alt="AutoSave" src="https://img.shields.io/badge/AutoSave-Do_not_hide_on_save-blue">
 </p>
 
+> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+
 The demo worksheet is useful for showcasing the Date / Time Picker, but it should not remain visible during normal workbook use.
 
 ---

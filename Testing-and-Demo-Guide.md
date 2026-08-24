@@ -7,6 +7,8 @@
   <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-tests_required_if_enabled-217346">
 </p>
 
+> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+
 This project benefits from practical manual tests because much of the behavior depends on Excel UI events, modeless UserForms, worksheet shapes, and command bars.
 
 ---
