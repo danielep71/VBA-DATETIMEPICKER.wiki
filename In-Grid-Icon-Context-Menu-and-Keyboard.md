@@ -155,7 +155,26 @@ M_KeyboardShortcut_Update
 M_KeyboardShortcut_Remove
 ```
 
-The keyboard shortcut is a useful fallback when the user disables both visual/contextual entry points.
+`Ctrl + Shift + D` is one of three interactive entry points, alongside the
+right-click entry and the in-grid icon. Each is configured independently, and
+**disabling the other two does not enable it**.
+
+An earlier release forced the shortcut on when right-click and the in-grid icon
+were both disabled, to avoid a configuration with no entry point.
+`Application.OnKey` is a session-wide binding, so that rule took the key —
+possibly from another add-in — on behalf of a user who had turned the shortcut
+off. It no longer does.
+
+Zero built-in interactive entry points is now a permitted configuration. The
+picker is then opened through `DP_Show`, `Ribbon_ShowPicker`, or a button you
+provide.
+
+> [!NOTE]
+> Excel exposes no way to read the current `Application.OnKey` assignment, so
+> enabling the shortcut may silently replace one another workbook or add-in made,
+> and disabling it restores Excel's **default** handling rather than what was
+> displaced. If `Ctrl + Shift + D` matters to something else in your session,
+> leave the DatePicker shortcut disabled.
 
 ---
 
@@ -215,4 +234,4 @@ M_GridIcon_PurgeAll
 - ✅ grid icons are purged before save/print/close
 - ✅ repair macro restores entry points after interrupted macros
 - ✅ Ribbon callbacks delegate to `DP_Show`, `DP_RepairRuntime`, and demo-sheet toggle behavior
-- ✅ `Ctrl + Shift + D` remains available as the default keyboard fallback
+- ✅ `Ctrl + Shift + D` is bound only when the shortcut setting is enabled

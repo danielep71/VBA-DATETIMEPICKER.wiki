@@ -123,4 +123,4 @@ Clicking either label routes to the same day-cell action.
 - ✅ day cells are large enough for practical mouse use
 - ✅ hover state resets when the pointer leaves active surfaces
 - ✅ Today and Now are accessible by both mouse and keyboard
-- ✅ global shortcut remains a fallback when other entry points are disabled
+- ✅ global shortcut is bound only when explicitly enabled, never as a fallback

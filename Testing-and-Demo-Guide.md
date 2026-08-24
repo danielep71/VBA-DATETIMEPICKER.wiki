@@ -9,7 +9,87 @@
 
 > **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
 
-This project benefits from practical manual tests because much of the behavior depends on Excel UI events, modeless UserForms, worksheet shapes, and command bars.
+Most DatePicker behavior is covered by an automated regression pack. The manual
+tests below remain useful for the parts that depend on Excel UI events, modeless
+UserForms, worksheet shapes and command bars — and for the cases the pack cannot
+construct, such as two DatePicker copies in one Excel session.
+
+---
+
+## 🤖 Automated regression pack
+
+<p align="left">
+  <img alt="Module" src="https://img.shields.io/badge/module-M__cDP__Test-6f42c1">
+  <img alt="Suites" src="https://img.shields.io/badge/suites-16-217346">
+  <img alt="Output" src="https://img.shields.io/badge/output-TST__DP__RESULTS-blue">
+</p>
+
+The pack lives in `test/M_cDP_Test.bas`. Import it alongside the component and
+run it from the Immediate window.
+
+### Entry points
+
+```vb
+TST_DP_RunAll               ' standard pack, no UserForm is shown
+TST_DP_RunAll_WithUISmoke   ' adds a brief open/close of UF_DatePicker
+```
+
+Both write to a `TST_DP_RESULTS` worksheet in the host workbook, one row per
+assertion, and echo the same rows to the Immediate window. A `TST_DP_SCRATCH`
+worksheet is created for the run and deleted afterwards.
+
+### Reading the result
+
+The last row is the verdict:
+
+```text
+INFO | Harness | Summary | State=PASS; Run=302; Passed=302; Failed=0; CleanupFailures=0
+```
+
+`State` is one of:
+
+```text
+PASS                the run started clean, passed, and tore down completely
+FAIL                an assertion failed
+FAIL_CLEANUP        assertions passed but teardown did not complete
+INCOMPLETE_SKIPPED  a dispatched suite never returned
+FAIL_DIRTY_START    the run began in an environment a previous run left behind
+```
+
+Only `PASS` is a pass. A run that ended early has **no summary line at all**, so
+its absence is itself the verdict.
+
+`FAIL_DIRTY_START` outranks the others, including assertion failures. A dirty
+start does not make the report bad, it makes it untrustworthy — the failures may
+belong to the environment the previous run left rather than to the code under
+test. Restart Excel, delete any leftover `TST_DP_SCRATCH` worksheet, and run
+again before reading anything else.
+
+### If a run aborts
+
+An aborted run leaves `Application.EnableEvents = False` and its worksheets
+behind. The next run detects that before it changes anything and refuses, rather
+than passing against an environment it did not establish.
+
+Two independent signals are used, because they survive different kinds of abort:
+
+```text
+module state flag       an abort that left VBA module state intact
+leftover TST_DP_SCRATCH an abort that cleared it, such as a project reset
+```
+
+A VBA project reset clears module state but does not remove worksheets, so the
+worksheet is the signal that survives.
+
+### The provider lease
+
+The pack claims the one-provider lease during setup. That is deliberate: the
+lease lives for the Excel process while the token proving ownership lives in VBA
+module state, so re-importing a module strands a lease no project can release. A
+regression run is a single-provider environment by definition.
+
+If an interactive session refuses to start after a re-import, that is the same
+cause — see `DP_ForceReleaseProviderLease` on [[Public API|Public-API]].
 
 ---
 

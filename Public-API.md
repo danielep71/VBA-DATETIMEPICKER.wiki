@@ -25,12 +25,20 @@ This page summarizes the public routines most users and integrators should call.
 
 Starts the DatePicker runtime:
 
+- **claims the one-provider lease**
 - ensures settings are loaded
 - ensures the manager exists and is hooked
 - synchronizes right-click menu integration
 - synchronizes keyboard shortcut integration
 - pre-creates the hidden grid icon for faster reuse
 - refreshes the current selection context
+
+The lease is claimed **before** any application-wide registration. A copy that
+registered first and discovered the conflict afterwards would already have
+displaced the owner's keyboard shortcut.
+
+If another copy owns the session, `DP_Start` explains and exits without touching
+anything.
 
 Use from:
 
@@ -40,6 +48,27 @@ Auto_Open
 manual startup macro
 add-in startup
 ```
+
+If this deployment needs its own persisted settings, call
+`M_Settings_SetNamespace` **before** `DP_Start`, which loads them.
+
+### `DP_ForceReleaseProviderLease`
+
+Releases the one-provider lease regardless of ownership.
+
+Ownership is proved by a token held in VBA module state, while the lease itself
+lives for the Excel process. Resetting the VBA project — or re-importing a module
+— destroys the token and leaves the lease, after which the DatePicker cannot
+prove it owns what it created and every entry point refuses.
+
+```vb
+DP_ForceReleaseProviderLease
+```
+
+Use it only when you know no other copy is running. Releasing a lease a live copy
+still owns lets a second copy acquire one, which is the configuration the lease
+prevents. Restarting Excel achieves the same thing without the risk, because the
+lease is temporary.
 
 ### `M_Picker_EnsureManager`
 
@@ -56,6 +85,14 @@ Public Sub M_Picker_EnsureManager( _
 A hooked manager cannot receive Excel callbacks while events are disabled, but
 restoring them is the caller's decision. `DP_RepairRuntime` is the only routine
 that deliberately re-enables events.
+
+### `DP_Stop` and `DP_RepairRuntime` verify ownership
+
+Both decline unless the caller can prove it owns the lease. Refusing a second
+copy at startup would protect nothing while its shutdown still removed the
+owner's registrations.
+
+`DP_Stop` releases the lease last, after tearing down its own registrations.
 
 ### `DP_RepairRuntime`
 
@@ -137,19 +174,140 @@ Hides the DatePicker form instead of unloading it, keeping it loaded and **avail
 
 ### `DP_Today`
 
-Writes today's date without time.
+Writes today's date without time to the current target.
 
 ### `DP_Now`
 
-Writes today's date with current system time.
+Writes today's date with the current system time.
+
+### `DP_FillTableColumn`
+
+```vb
+Public Function DP_FillTableColumn( _
+    ByVal ValueToWrite As Date, _
+    Optional ByVal ConfirmFill As Boolean = True, _
+    Optional ByVal OverwriteFormulas As Boolean = False) As DP_WriteResult
+```
+
+Writes one date to every cell of the Excel Table data column containing the
+selection.
+
+This is the **only** entry point that fills a whole table column. Selecting a
+single table cell and picking a date writes that one cell — table expansion is
+opt-in, not the default. `ConfirmFill` describes the resolved scope before
+writing:
+
+```text
+Fill 247 cells in Trades[Expiry Date] with 25-Aug-2026?
+```
+
+The predicted count is compared against `AttemptedCount` afterwards, not against
+`WrittenCount`. A fill that preserves three formulas targeted 247 cells and wrote
+244, which is a correct prediction and a legitimate partial write. A mismatch
+against `AttemptedCount` means the target changed between preview and
+application.
 
 ### `M_Picker_SelectDate`
 
-Internal/public bridge used by the form when the user selects a date. It validates date policy and delegates write-back.
+Bridge used by the form when the user selects a date. Validates date policy and
+delegates write-back.
 
 ### `M_WriteBack_Apply`
 
-Applies the selected value to the target range. This is the lower-level write-back routine used by picker selection logic.
+```vb
+Public Function M_WriteBack_Apply( _
+    ByVal iType As DP_WriteAction, _
+    Optional ByVal NoTableGrow As Boolean = True, _
+    Optional ByVal OverwriteFormulas As Boolean = False) As DP_WriteResult
+```
+
+The write-back engine. Resolves the target, writes, classifies every cell, and
+returns the outcome. It displays nothing: deciding whether a human is told about
+a partial write belongs to the entry point that was invoked.
+
+Bare-call syntax still compiles, so a caller that ignores the result behaves as
+before.
+
+---
+
+## 📊 `DP_WriteResult`
+
+<p align="left">
+  <img alt="Category" src="https://img.shields.io/badge/category-write_result-217346">
+  <img alt="Kind" src="https://img.shields.io/badge/kind-Public_Type-blue">
+</p>
+
+Returned by `M_WriteBack_Apply` and `DP_FillTableColumn`.
+
+```vb
+Public Type DP_WriteResult
+    AttemptedCount          As Double
+    WrittenCount            As Double
+    LockedSkippedCount      As Double
+    LockedSkippedAddresses  As String
+    FormulaSkippedCount     As Double
+    FormulaSkippedAddresses As String
+    ResolvedTargetAddress   As String
+    ExpandedToTableColumn   As Boolean
+    TableName               As String
+    ColumnName              As String
+    AreasCount              As Long
+    EventsDisabledByCaller  As Boolean
+End Type
+```
+
+A completed result satisfies:
+
+```text
+AttemptedCount = WrittenCount + LockedSkippedCount
+               + FormulaSkippedCount + FailedCount
+```
+
+Every cell increments exactly one term, so the invariant holds by construction
+rather than by arithmetic.
+
+The three non-written classifications are deliberately distinct:
+
+```text
+LockedSkipped    protected locked cell; unlock or unprotect the sheet
+FormulaSkipped   policy decision the caller can reverse with OverwriteFormulas
+Failed           the cell could not be written at all, and no option changes that
+```
+
+An array-formula cell is a **failure**, not a formula skip. Excel declines those
+writes silently through the object model, so they are refused before the attempt.
+
+Addresses are worksheet-qualified, in the form `SheetName!A1`, and capped at 25
+entries with a trailing ellipsis. Counts stay exact however long the list gets.
+
+`WrittenCount` counts cells that reported a successful write. It is never derived
+by subtracting skips from the attempted count, because that treats anything which
+did not raise as written — and Excel does not always raise.
+
+---
+
+## 🧾 Formula protection
+
+<p align="left">
+  <img alt="Category" src="https://img.shields.io/badge/category-write_policy-6f42c1">
+  <img alt="Default" src="https://img.shields.io/badge/default-formulas_preserved-217346">
+</p>
+
+Formula cells are preserved by default:
+
+```text
+cell is empty                        written
+cell holds a literal value           written
+cell holds a formula                 preserved and reported
+cell holds a date-returning formula  preserved and reported
+OverwriteFormulas:=True supplied     formulas written
+```
+
+A formula that evaluates to a date is still a formula. Replacing a displayed date
+does not imply deleting what produced it.
+
+`OverwriteFormulas` is a procedure parameter, never a persisted setting, and no
+default UI path enables it.
 
 ---
 
@@ -159,6 +317,22 @@ Applies the selected value to the target range. This is the lower-level write-ba
   <img alt="Category" src="https://img.shields.io/badge/category-settings_setters-6f42c1">
   <img alt="Persistence" src="https://img.shields.io/badge/persistence-registry_backed-217346">
 </p>
+
+### Persistence scope
+
+By default every deployment under one Windows account shares a single registry
+location, so two workbooks that never run at the same time can still change each
+other's preferences.
+
+```vb
+M_Settings_SetNamespace "TreasuryTool"   ' before anything loads settings
+?M_Settings_GetNamespace()               ' "" means the legacy shared scope
+```
+
+The namespace locks once settings are loaded; changing it afterwards is refused,
+because values read from one namespace would then be written into another. A new
+namespace starts from defaults — nothing is copied from the shared location,
+because that would carry across the settings the namespace exists to separate.
 
 Common setters:
 

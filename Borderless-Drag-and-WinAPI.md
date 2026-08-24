@@ -70,6 +70,62 @@ This keeps WinAPI implementation out of the form and out of the hook class.
 
 ---
 
+## 🔒 Applying the borderless style is transactional
+
+<p align="left">
+  <img alt="Routine" src="https://img.shields.io/badge/routine-M__Window__RemoveTitleBar-6f42c1">
+  <img alt="Result" src="https://img.shields.io/badge/returns-DP__WindowStyleResult-217346">
+</p>
+
+Removing the title bar is not one operation. The style write and the frame
+refresh are separate native calls, and the first can succeed while the second
+fails — leaving a window whose style says borderless and whose frame still shows
+a title bar.
+
+`M_Window_RemoveTitleBar` therefore treats the sequence as a transaction and
+returns what happened:
+
+```vb
+Public Type DP_WindowStyleResult
+    Attempted           As Boolean
+    Applied             As Boolean
+    Committed           As Boolean
+    RolledBack          As Boolean
+    RecoveryRequired    As Boolean
+    FailedStep          As String
+    LastApiError        As Long
+End Type
+```
+
+The window always ends in one of three states:
+
+```text
+Applied            the borderless style is fully in effect
+RolledBack         the original style was restored; the native title bar is usable
+RecoveryRequired   no known good state; unload and rebuild the form
+```
+
+A failure **before** the style is committed leaves the window untouched. A
+failure **after** it restores the original style and refreshes the frame. If that
+rollback itself fails, `RecoveryRequired` is reported and `FailedStep` still
+names the original failure — a failed rollback must not overwrite the diagnostic
+that made rollback necessary.
+
+Bare-call syntax still compiles, so a caller that ignores the result behaves as
+before.
+
+> [!NOTE]
+> There is deliberately no shortcut for a caption bit that is already clear. The
+> bit being clear proves a previous style write succeeded; it proves nothing
+> about the frame refresh that should have followed. Skipping the refresh on that
+> basis would make a half-applied window permanently unrepairable, because every
+> retry would see the bit clear and report success.
+>
+> Repeating the refresh on an already-borderless window is harmless, which is
+> what makes a second call a valid recovery.
+
+---
+
 ## 🧪 Test matrix
 
 <p align="left">
