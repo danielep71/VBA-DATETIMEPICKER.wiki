@@ -6,7 +6,7 @@
   <img alt="Module" src="https://img.shields.io/badge/module-M_DatePicker-6f42c1">
 </p>
 
-> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`PENDING_SHA_SHORT`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/PENDING_SHA_FULL)
 
 ---
 
@@ -241,22 +241,33 @@ Returned by `M_WriteBack_Apply` and `DP_FillTableColumn`.
 
 ```vb
 Public Type DP_WriteResult
-    AttemptedCount          As Double
-    WrittenCount            As Double
-    LockedSkippedCount      As Double
-    LockedSkippedAddresses  As String
-    FormulaSkippedCount     As Double
-    FormulaSkippedAddresses As String
-    ResolvedTargetAddress   As String
-    ExpandedToTableColumn   As Boolean
-    TableName               As String
-    ColumnName              As String
-    AreasCount              As Long
-    EventsDisabledByCaller  As Boolean
+    AttemptedCount              As Double
+    WrittenCount                As Double
+    LockedSkippedCount          As Double
+    LockedSkippedAddresses      As String
+    FormulaSkippedCount         As Double
+    FormulaSkippedAddresses     As String
+    FailedCount                 As Double
+    FailedAddresses             As String
+    ResolvedTargetAddress       As String
+    ExpandedToTableColumn       As Boolean
+    TableName                   As String
+    ColumnName                  As String
+    AreasCount                  As Long
+    EventsDisabledByCaller      As Boolean
+    TechnicalFailureOccurred    As Boolean
+    TechnicalFailureStep        As String
+    TechnicalFailureNumber      As Long
+    TechnicalFailureDescription As String
 End Type
 ```
 
-A completed result satisfies:
+> [!NOTE]
+> Through `v1.2.0` this page omitted `FailedCount` and `FailedAddresses` from the
+> listing while the invariant below referred to `FailedCount`. Both fields existed
+> in the source throughout; only the documentation was incomplete.
+
+A result that completed satisfies:
 
 ```text
 AttemptedCount = WrittenCount + LockedSkippedCount
@@ -265,6 +276,8 @@ AttemptedCount = WrittenCount + LockedSkippedCount
 
 Every cell increments exactly one term, so the invariant holds by construction
 rather than by arithmetic.
+
+A result that stopped early does **not**. See *Technical failure* below.
 
 The three non-written classifications are deliberately distinct:
 
@@ -277,12 +290,49 @@ Failed           the cell could not be written at all, and no option changes tha
 An array-formula cell is a **failure**, not a formula skip. Excel declines those
 writes silently through the object model, so they are refused before the attempt.
 
-Addresses are worksheet-qualified, in the form `SheetName!A1`, and capped at 25
-entries with a trailing ellipsis. Counts stay exact however long the list gets.
+Addresses are worksheet-qualified, in the form `SheetName!A1`. Each address list
+is capped at 25 entries and ends with a trailing ellipsis once the cap is passed.
+Counts stay exact however long the list gets.
+
+The cap is applied **per target area**, not per operation. A discontiguous write
+can therefore report up to 25 addresses per area in each category, which is more
+than a single reading of "capped at 25" suggests. The classification totals
+remain exact and complete either way — only the diagnostic strings are affected.
+Moving to one cap per operation is tracked for `v1.2.2`.
 
 `WrittenCount` counts cells that reported a successful write. It is never derived
 by subtracting skips from the attempted count, because that treats anything which
 did not raise as written — and Excel does not always raise.
+
+### Technical failure
+
+An unexpected error inside the write engine is reported through the result rather
+than losing everything observed before it:
+
+```text
+TechnicalFailureOccurred      an unexpected error stopped the operation
+TechnicalFailureStep          the step it happened in
+TechnicalFailureNumber        the original error number, preserved
+TechnicalFailureDescription   the original description, preserved
+```
+
+The rule is whether any cell has produced an outcome — written, locked-skipped,
+formula-skipped or failed. If none has, the original error is raised, because
+nothing is lost by raising. If one has, the workbook may already have been
+mutated, so the facts are returned and the failure travels in the result.
+
+Population stops at the first technical failure. The areas it stopped short of
+are never attempted and are therefore absent from `AttemptedCount`, so such a
+result is **bounded** rather than balanced:
+
+```text
+WrittenCount + LockedSkippedCount + FormulaSkippedCount + FailedCount
+    <= AttemptedCount
+```
+
+Because the counts alone can then look complete, do not infer the failure from
+them — read `TechnicalFailureOccurred`. `M_WriteBack_ReportShortfall` reports it
+for interactive callers, and `M_WriteBack_DescribeShortfall` names the step.
 
 ---
 

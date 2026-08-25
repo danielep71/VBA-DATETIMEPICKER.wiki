@@ -6,7 +6,7 @@
   <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-hard_boundaries-orange">
 </p>
 
-> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`PENDING_SHA_SHORT`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/PENDING_SHA_FULL)
 
 The workbook lifecycle should be thin. Let the manager own high-frequency Excel interaction, and let workbook events start or stop the component safely.
 
@@ -26,7 +26,7 @@ Use this rule:
 Workbook_Open          → hide demo sheet very hidden + start DatePicker runtime
 Workbook_BeforeSave    → avoid demo-sheet hiding; keep cleanup AutoSave-safe
 Workbook_BeforePrint   → optional transient visual cleanup
-Workbook_BeforeClose   → hide demo sheet very hidden + remove session integrations and transient artifacts
+Workbook_BeforeClose   → hide demo sheet very hidden + DP_Stop
 ```
 
 Do **not** add workbook-level `SelectionChange` logic for the DatePicker. The manager already hooks Excel Application events through `cDatePickerManager`.
@@ -204,7 +204,8 @@ End Sub
   <img alt="Safety" src="https://img.shields.io/badge/safety-no_cancel_changes-blue">
 </p>
 
-If you have implemented a project-level `DP_Stop` wrapper, call that here. If not, use the explicit cleanup sequence below.
+Call `DP_Stop`. It is the supported shutdown API, not something you implement
+yourself.
 
 ```vb
 Private Sub Workbook_BeforeClose(Cancel As Boolean)
@@ -218,23 +219,8 @@ Private Sub Workbook_BeforeClose(Cancel As Boolean)
     'Return the demo worksheet to very hidden state
         DP_DemoSheet_HideVeryHidden
 
-    'Release the Application event manager
-        Set gDP_Manager = Nothing
-
-    'Remove DatePicker right-click command-bar entries
-        M_ContextMenu_Remove
-
-    'Remove the DatePicker keyboard shortcut assignment
-        M_KeyboardShortcut_Remove
-
-    'Stop any active live-clock timer
-        M_Timer_Stop
-
-    'Close any loaded DatePicker form
-        DP_Close
-
-    'Purge all DatePicker grid icons from open workbooks
-        M_GridIcon_PurgeAll
+    'Stop the DatePicker runtime and release the provider lease
+        DP_Stop
 
     'Clear any suppressed teardown error
         Err.Clear
@@ -246,6 +232,45 @@ End Sub
 ```
 
 This event should not set `Cancel`. It should only clean up.
+
+> [!WARNING]
+> **Do not hand-roll this sequence from the low-level helpers.**
+>
+> Through `v1.2.0` this page recommended an explicit teardown that set
+> `gDP_Manager = Nothing` and then called `M_ContextMenu_Remove`,
+> `M_KeyboardShortcut_Remove`, `M_Timer_Stop`, `DP_Close` and
+> `M_GridIcon_PurgeAll` directly. That recipe was unsafe in two ways, and it is
+> corrected here rather than in place, so the record of what was published stands.
+>
+> It never released the provider lease. An owner that ran it removed its own
+> registrations while leaving the lease held, stranding ownership for the rest of
+> the Excel process.
+>
+> Worse, it bypassed ownership verification entirely. `DP_Stop` and
+> `DP_RepairRuntime` refuse a caller that cannot prove it owns the lease; the
+> low-level helpers do not check, because they are the internals those APIs call
+> once admission has already been proven. A **refused** second copy that ran the
+> recipe therefore removed the true owner's shortcut, menu entry and icons —
+> exactly the damage the one-provider lease exists to prevent.
+
+### Low-level cleanup helpers
+
+`M_ContextMenu_Remove`, `M_KeyboardShortcut_Remove`, `M_Timer_Stop` and
+`M_GridIcon_PurgeAll` are internal and diagnostic. They are `Public` because
+Excel, `Application.Run` and the regression harness must resolve them, which is
+not the same as being supported API.
+
+They perform no ownership check and are **not substitutes for the
+ownership-aware lifecycle API**:
+
+```text
+shut the component down    → DP_Stop
+recover a broken runtime   → DP_RepairRuntime
+close a visible form       → DP_Close
+```
+
+Reach for a low-level helper only when you are diagnosing a specific problem by
+hand and you already know your copy owns the session.
 
 ---
 
@@ -284,6 +309,7 @@ DP_RepairRuntime
 - ✅ `Workbook_Open` hides the demo sheet and calls `DP_Start`
 - ✅ `BeforeSave` does not hide the demo sheet when AutoSave is used
 - ✅ `BeforePrint` closes form and purges grid icons
-- ✅ `BeforeClose` hides the demo sheet and removes context menu, keyboard shortcut, timer, manager, form, and icons
+- ✅ `BeforeClose` hides the demo sheet and calls `DP_Stop`
+- ✅ no lifecycle recipe bypasses ownership verification or strands the lease
 - ✅ no workbook-level selection-change logic duplicates the manager
 - ✅ `DP_RepairRuntime` is available as a manual recovery macro

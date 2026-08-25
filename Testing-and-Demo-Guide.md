@@ -7,7 +7,7 @@
   <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-tests_required_if_enabled-217346">
 </p>
 
-> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`PENDING_SHA_SHORT`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/PENDING_SHA_FULL)
 
 Most DatePicker behavior is covered by an automated regression pack. The manual
 tests below remain useful for the parts that depend on Excel UI events, modeless
@@ -20,7 +20,7 @@ construct, such as two DatePicker copies in one Excel session.
 
 <p align="left">
   <img alt="Module" src="https://img.shields.io/badge/module-M__cDP__Test-6f42c1">
-  <img alt="Suites" src="https://img.shields.io/badge/suites-16-217346">
+  <img alt="Suites" src="https://img.shields.io/badge/suites-24_standard-217346">
   <img alt="Output" src="https://img.shields.io/badge/output-TST__DP__RESULTS-blue">
 </p>
 
@@ -34,6 +34,25 @@ TST_DP_RunAll               ' standard pack, no UserForm is shown
 TST_DP_RunAll_WithUISmoke   ' adds a brief open/close of UF_DatePicker
 ```
 
+The standard pack runs **24 suites** and **431 assertions**. With the UI smoke
+suite that becomes 25 suites and 434 assertions.
+
+Six suites are new in `v1.2.1`, each covering a defect this patch corrected:
+
+```text
+RuntimeAdmission        every public entry path under a foreign lease      #37
+SettingsSaveResolution  the settings-panel keyboard-shortcut save path     #42
+MultiAreaWriteResult    discontiguous results, both area orders            #21
+WriteTechnicalFailure   results preserved across an unexpected failure     #21
+WindowRecovery          the real form under an unrecoverable style failure #47
+ErrorPreservation       the original error surviving handler cleanup       #48
+```
+
+> [!NOTE]
+> Through `v1.2.0` the badge on this page read 16 suites. That figure was already
+> stale when it was published: the runner ran 18 standard suites at the time, plus
+> the optional UI smoke suite.
+
 Both write to a `TST_DP_RESULTS` worksheet in the host workbook, one row per
 assertion, and echo the same rows to the Immediate window. A `TST_DP_SCRATCH`
 worksheet is created for the run and deleted afterwards.
@@ -43,7 +62,7 @@ worksheet is created for the run and deleted afterwards.
 The last row is the verdict:
 
 ```text
-INFO | Harness | Summary | State=PASS; Run=302; Passed=302; Failed=0; CleanupFailures=0
+INFO | Harness | Summary | State=PASS; Run=431; Passed=431; Failed=0; CleanupFailures=0
 ```
 
 `State` is one of:
