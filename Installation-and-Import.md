@@ -8,7 +8,7 @@
   <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-Optional-orange">
 </p>
 
-> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`PENDING_SHA_SHORT`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/PENDING_SHA_FULL)
 
 This page explains how to import the Date / Time Picker into an Excel VBA project and preserve the source layout cleanly in GitHub.
 
@@ -17,7 +17,7 @@ This page explains how to import the Date / Time Picker into an Excel VBA projec
 ## 🗂️ Recommended repository structure
 
 <p align="left">
-  <img alt="Structure" src="https://img.shields.io/badge/Structure-src+demo+assets-217346">
+  <img alt="Structure" src="https://img.shields.io/badge/Structure-source_only-217346">
   <img alt="Source_Control" src="https://img.shields.io/badge/Source_control-GitHub_ready-blue">
 </p>
 
@@ -36,16 +36,34 @@ VBA-DATETIMEPICKER/
 │  │  └─ UF_DatePicker.frx
 │  └─ ribbon/
 │     └─ customUI14.xml          # optional RibbonX layout
+├─ test/
+│  └─ M_cDP_Test.bas             # regression pack
 ├─ demo/
-│  └─ DatePicker Demo.xlsm
+│  ├─ M_DEMO_BUILDER.bas         # builds the demo workbook from source
+│  └─ M_DP_DEMO.bas
+├─ dist/
+│  └─ README.md                  # points to the Releases page
 ├─ assets/
-│  ├─ datepicker-main.png
-│  ├─ datepicker-settings.png
-│  └─ datepicker-ingrid.png
+├─ images/
 ├─ README.md
-├─ LICENSE
-└─ wiki/
+├─ INSTALLATION.md
+├─ CONTRIBUTING.md
+├─ CHANGELOG.md
+├─ SECURITY.md
+├─ CODE_OF_CONDUCT.md
+└─ LICENSE
 ```
+
+> [!IMPORTANT]
+> **No demo workbook is tracked in the repository.** Through `v1.2.0` this page
+> showed `demo/DatePicker Demo.xlsm`, which does not exist and never did under the
+> current distribution model. `demo/` holds the reviewable VBA source that
+> *builds* the workbook; the built `.xlsm` is published as a GitHub Release asset.
+> `dist/` is likewise source-only — the `.xlam` is a Release asset and is excluded
+> by `.gitignore`.
+>
+> The Wiki is a separate repository (`VBA-DATETIMEPICKER.wiki`) and is not a
+> folder inside this tree, as the earlier listing implied.
 
 The `.frx` file is only present when the form export needs binary companion storage. If the `.frm` contains an `OleObjectBlob = "UF_DatePicker.frx":0000` reference, the `.frx` file must be committed with the `.frm` file.
 
