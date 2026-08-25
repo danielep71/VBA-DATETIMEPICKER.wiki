@@ -14,22 +14,19 @@
 
 > **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
 
-> ### ⚠️ Partially verified against v1.2.0
+> ### ✅ Verified against v1.2.0
 >
 > Navigation, file paths, the public API surface, and the write-back,
-> window-style, keyboard-shortcut and settings-namespace behavior have been
-> checked against `v1.2.0` source.
+> formula-preservation, window-style, keyboard-shortcut, settings-namespace and
+> runtime-provider behavior have all been checked against `v1.2.0` source.
 >
-> Two areas are deliberately **not** yet updated, because the behavior they
-> describe is still being decided:
+> The two areas previously deferred are now documented: registry and settings
+> scope in [Settings and Configuration](Settings-and-Configuration), and running
+> more than one DatePicker copy in one Excel session in
+> [Workbook Lifecycle](Workbook-Lifecycle) and [Public API](Public-API).
 >
-> - **Registry and settings scope** — see
->   [#26](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/26).
-> - **Running more than one DatePicker copy in one Excel session** — see
->   [#37](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/37).
->
-> Every page records the commit it was reviewed against. The final
-> source-to-wiki verification pass is tracked in
+> Every page records the commit it was reviewed against. The source-to-wiki
+> verification pass is
 > [#17](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/17).
 
 ---
