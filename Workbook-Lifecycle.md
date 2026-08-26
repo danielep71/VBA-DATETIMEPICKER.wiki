@@ -6,7 +6,7 @@
   <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-hard_boundaries-orange">
 </p>
 
-> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`PENDING_SHA_SHORT`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/PENDING_SHA_FULL)
+> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`ab15c92`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/ab15c922ec1af430044033cc62d33f1cbb79df2e)
 
 The workbook lifecycle should be thin. Let the manager own high-frequency Excel interaction, and let workbook events start or stop the component safely.
 

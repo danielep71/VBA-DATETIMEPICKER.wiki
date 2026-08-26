@@ -6,7 +6,7 @@
   <img alt="Module" src="https://img.shields.io/badge/module-M_DatePicker-6f42c1">
 </p>
 
-> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`PENDING_SHA_SHORT`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/PENDING_SHA_FULL)
+> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`ab15c92`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/ab15c922ec1af430044033cc62d33f1cbb79df2e)
 
 ---
 
