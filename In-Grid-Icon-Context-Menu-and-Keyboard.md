@@ -34,9 +34,20 @@ Policy:
 
 ```text
 Ribbon_ShowPicker   → DP_Show
-Ribbon_Reset        → DP_RepairRuntime + success message
-Ribbon_Demo         → toggle DATE PICKER DEMO visible / very hidden
+Ribbon_Reset        → DP_RepairRuntime, then reports the outcome
+Ribbon_Demo         → build DATE PICKER DEMO on first use, then toggle it
 ```
+
+`Ribbon_Demo` decides from the sheet's state **before** the sheet is ensured to
+exist, because ensuring it builds it visible. See
+[[Ribbon integration|Ribbon-Integration]].
+
+> [!WARNING]
+> `Ribbon_Reset` currently reports success whenever `DP_RepairRuntime` returns
+> without raising — and repair returns without raising when it **refuses** for
+> lack of provider ownership. A non-owning copy therefore sees a refusal notice
+> followed by "repair completed successfully". Treat the success message as
+> "nothing raised", not as "repair happened", until that is corrected.
 
 Ribbon callbacks should live in a standard module and should delegate to the normal public API rather than duplicating DatePicker logic.
 
@@ -118,11 +129,21 @@ DP_CONTEXT_MENU_TAG = "VBA_DATETIMEPICKER"
 
 Keep this stable for cleanup and compatibility.
 
-The user-facing caption should be:
+The user-facing caption comes from a constant in the module:
 
-```text
-Date / Time Picker
+```vb
+DP_CONTEXT_MENU_CAPTION = "Date Picker"
 ```
+
+> [!NOTE]
+> That is a fourth spelling of the component's name, alongside `DATETIME PICKER`
+> on the form, `DateTime Picker` on the Ribbon tab and `Date / Time Picker` in
+> message boxes. Aligning them is
+> [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88).
+>
+> The caption is display text and safe to change. `DP_CONTEXT_MENU_TAG` above is
+> **not**: it is what cleanup uses to find these controls, and renaming it
+> strands every entry an older copy registered.
 
 Important routines:
 
@@ -147,6 +168,9 @@ Default shortcut:
 ```text
 Ctrl + Shift + D
 ```
+
+Bound through `Application.OnKey` using the key string in
+`DP_KEYBOARD_SHORTCUT_KEY`, currently `"^+d"`.
 
 Important routines:
 
@@ -236,12 +260,12 @@ DP_Stop
   <img alt="Artifacts" src="https://img.shields.io/badge/artifacts-controlled-blue">
 </p>
 
-- ✅ right-click menu caption uses `Date / Time Picker`
+- ✅ right-click menu caption comes from `DP_CONTEXT_MENU_CAPTION`
 - ✅ command-bar tag remains `VBA_DATETIMEPICKER`
 - ✅ keyboard shortcut is removed on close
 - ✅ grid icon is hidden during normal selection churn
 - ✅ grid icon is removed when disabled
 - ✅ grid icons are purged before save/print/close
 - ✅ repair macro restores entry points after interrupted macros
-- ✅ Ribbon callbacks delegate to `DP_Show`, `DP_RepairRuntime`, and demo-sheet toggle behavior
+- ✅ Ribbon callbacks delegate to `DP_Show`, `DP_RepairRuntime` and the demo-sheet build-then-toggle path
 - ✅ `Ctrl + Shift + D` is bound only when the shortcut setting is enabled
