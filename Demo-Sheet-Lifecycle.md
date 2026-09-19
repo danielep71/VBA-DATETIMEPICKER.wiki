@@ -61,7 +61,30 @@ demo sheet hidden either way is shown by the next click.
 > built the demo sheet and immediately hid it again, and the button appeared to
 > do nothing ([#64](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/64)).
 
-This gives the user one Ribbon button for both opening and closing the demo surface.
+This gives the user one Ribbon button for both opening and closing the demo
+surface.
+
+### Routines
+
+```text
+DP_Demo_EnsureDemoSheet       returns the demo sheet, building it if absent
+DP_Demo_CreateDemoSheet       builds the sheet from source
+DP_DemoSheet_Show             shows and activates it
+DP_DemoSheet_HideVeryHidden   hides it, after resolving a safe visible sheet
+```
+
+`Ribbon_Demo` is the only supported caller of the toggle decision. The routines
+above are the pieces it uses, and are also what a workbook lifecycle handler
+calls directly — `Workbook_Open` and `Workbook_BeforeClose` call
+`DP_DemoSheet_HideVeryHidden`.
+
+> [!NOTE]
+> `Ribbon_HideDemo` also exists in source, as a `Public` callback taking an
+> `IRibbonControl`. No button in the shipped `customUI14.xml` invokes it, and
+> `Ribbon_Demo` already hides a visible demo sheet, so it has no reachable
+> channel and no distinct purpose. Do not build against it; its classification
+> or removal is owned by
+> [#25](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/25).
 
 ---
 
@@ -71,15 +94,13 @@ This gives the user one Ribbon button for both opening and closing the demo surf
   <img alt="Safety" src="https://img.shields.io/badge/Safety-At_least_one_visible_sheet-217346">
 </p>
 
-Excel does not allow all worksheets in a workbook to be hidden. Before hiding the demo sheet, the project should resolve a safe visible non-demo worksheet.
+Excel does not allow every worksheet in a workbook to be hidden. Before hiding
+the demo sheet, `DP_DemoSheet_HideVeryHidden` resolves a safe visible non-demo
+worksheet and activates it first. If none exists, the hide exits without doing
+anything rather than raising.
 
-Recommended helper:
-
-```vb
-DP_DemoSheet_GetSafeVisibleSheet
-```
-
-If no visible non-demo worksheet is available, the hide operation should exit safely.
+That resolution is internal — `DP_DemoSheet_GetSafeVisibleSheet` is `Private`
+and has no public entry point. Call the hide routine and let it handle the rule.
 
 ---
 
@@ -89,7 +110,7 @@ If no visible non-demo worksheet is available, the hide operation should exit sa
   <img alt="Checklist" src="https://img.shields.io/badge/Checklist-Demo_lifecycle-brightgreen">
 </p>
 
-- ✅ Demo sheet name is stable: `DATE PICKER DEMO`
+- ✅ Demo sheet name comes from `DP_DEMO_SHEET_NAME`, currently `DATE PICKER DEMO`
 - ✅ Demo sheet is very hidden on workbook open
 - ✅ Ribbon demo button builds and shows the sheet when it does not exist
 - ✅ Ribbon demo button shows the sheet when hidden
