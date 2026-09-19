@@ -19,15 +19,23 @@ This page is a pointer, not a procedure.
 | [`docs/RELEASE_CERTIFICATION_TEMPLATE.md`](https://github.com/danielep71/VBA-DATETIMEPICKER/blob/main/docs/RELEASE_CERTIFICATION_TEMPLATE.md) | The execution and evidence record for one release |
 | This page | Navigation only |
 
+> [!NOTE]
+> The certification template was added on the `v1.2.2` release branch and
+> reaches `main` when that release is integrated. Until then the link above
+> resolves only on the release branch.
+
 ---
 
 ## ✅ Checklist
 
 1. Confirm the release blockers are resolved.
 2. Follow [`RELEASING.md`](https://github.com/danielep71/VBA-DATETIMEPICKER/blob/main/RELEASING.md) for the complete procedure.
-3. Record certification evidence in a copy of [`docs/RELEASE_CERTIFICATION_TEMPLATE.md`](https://github.com/danielep71/VBA-DATETIMEPICKER/blob/main/docs/RELEASE_CERTIFICATION_TEMPLATE.md).
+3. Record certification evidence in a copy of `docs/RELEASE_CERTIFICATION_TEMPLATE.md`.
 4. Where this page and the repository documents differ, **the repository documents are authoritative**.
-5. For the release currently in progress, see [#63](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/63).
+5. For the release currently in progress, see
+   [#63](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/63), and for
+   the documentation reconciliation it depends on,
+   [#54](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/54).
 
 ---
 
