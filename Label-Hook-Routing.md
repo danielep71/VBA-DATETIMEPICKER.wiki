@@ -6,7 +6,7 @@
   <img alt="Scope" src="https://img.shields.io/badge/scope-runtime_labels-blue">
 </p>
 
-> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 Runtime-created MSForms labels do not expose normal UserForm event procedures. `cDatePickerLabelHook` provides the small `WithEvents` layer required to capture their `Click`, `MouseMove`, and optional `MouseDown` events.
 

@@ -7,7 +7,7 @@
   <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-tests_required_if_enabled-217346">
 </p>
 
-> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`7d55cc7`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7d55cc76f0b32a393663ab605b3d2c3d5852a71f)
+> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 Most DatePicker behavior is covered by an automated regression pack. The manual
 tests below remain useful for the parts that depend on Excel UI events, modeless
@@ -20,12 +20,28 @@ construct, such as two DatePicker copies in one Excel session.
 
 <p align="left">
   <img alt="Module" src="https://img.shields.io/badge/module-M__cDP__Test-6f42c1">
-  <img alt="Suites" src="https://img.shields.io/badge/suites-24_standard-217346">
+  <img alt="Suites" src="https://img.shields.io/badge/suites-28_standard-217346">
   <img alt="Output" src="https://img.shields.io/badge/output-TST__DP__RESULTS-blue">
 </p>
 
 The pack lives in `test/M_cDP_Test.bas`. Import it alongside the component and
 run it from the Immediate window.
+
+> [!IMPORTANT]
+> The harness does not stand alone. It calls into `demo/M_DEMO_BUILDER.bas` —
+> building its result sheet through `DEMO_Sheet_BuildTemplate` and exercising the
+> fast-mode transaction through `DEMO_FastMode_Begin`, `DEMO_FastMode_End`,
+> `DEMO_FastMode_Test_ArmFault`, `DEMO_FastMode_ResolveFailure` and
+> `tDEMOFastModeState` — so `TST_DP_RunAll` will not compile without that module
+> imported.
+>
+> Separately, the product itself does not compile from `src/` alone:
+> `M_DatePicker` reaches `DP_Demo_EnsureDemoSheet` in `demo/M_DP_DEMO.bas`. Both
+> demo modules are therefore required for a compilable project. Decoupling the
+> harness is tracked as
+> [#35](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/35); removing the
+> production dependency is
+> [#86](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/86).
 
 ### Entry points
 
@@ -34,10 +50,25 @@ TST_DP_RunAll               ' standard pack, no UserForm is shown
 TST_DP_RunAll_WithUISmoke   ' adds a brief open/close of UF_DatePicker
 ```
 
-The standard pack runs **24 suites** and **431 assertions**. With the UI smoke
-suite that becomes 25 suites and 434 assertions.
+At the reviewed commit the standard pack runs **28 suites** and **879
+assertions**. With the UI smoke suite that becomes 29 suites and 882 assertions.
 
-Six suites are new in `v1.2.1`, each covering a defect this patch corrected:
+> [!IMPORTANT]
+> Take these figures from an observed run, not from this page. They change
+> whenever a suite is added, and a number quoted here without a run behind it is
+> a claim rather than evidence. The figures above were observed on the reviewed
+> commit named at the top of this page, on the embedded macro-enabled workbook.
+
+Four suites are new in `v1.2.2`:
+
+```text
+Timer            live-clock registration identity, barrier, drains      #27
+RibbonDemo       the demo-sheet toggle decision                         #64
+DemoFastMode     the demo builder's fast-mode transaction               #52
+LifecycleTransaction  startup rollback and shutdown cleanup             #50
+```
+
+Six suites were new in `v1.2.1`, each covering a defect that patch corrected:
 
 ```text
 RuntimeAdmission        every public entry path under a foreign lease      #37
@@ -62,7 +93,7 @@ worksheet is created for the run and deleted afterwards.
 The last row is the verdict:
 
 ```text
-INFO | Harness | Summary | State=PASS; Run=431; Passed=431; Failed=0; CleanupFailures=0
+INFO | Harness | Summary | State=PASS; Run=879; Passed=879; Failed=0; CleanupFailures=0
 ```
 
 `State` is one of:

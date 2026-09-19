@@ -6,7 +6,7 @@
   <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-important-orange">
 </p>
 
-> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 The Date / Time Picker provides multiple entry points so users can open it naturally from worksheet workflows.
 
@@ -193,6 +193,11 @@ M_KeyboardShortcut_Remove
 M_GridIcon_PurgeAll
 ```
 
+`M_GridIcon_PurgeAll` removes only shapes it can prove the component owns. The
+`DP_GridIcon` name selects candidates; ownership is proven by a marker in
+`AlternativeText`, and a shape without a valid one is left completely untouched.
+An unrelated shape that happens to share the name survives a purge.
+
 Repair after a broken test:
 
 ```vb
@@ -209,13 +214,18 @@ M_GridIcon_PurgeAll
 Before workbook close:
 
 ```vb
-Set gDP_Manager = Nothing
-M_ContextMenu_Remove
-M_KeyboardShortcut_Remove
-M_Timer_Stop
-DP_Close
-M_GridIcon_PurgeAll
+DP_Stop
 ```
+
+> [!WARNING]
+> Do not hand-roll shutdown from the helpers above. Clearing `gDP_Manager` and
+> calling the removal helpers individually bypasses ownership verification and
+> leaves the provider lease held, stranding it for the rest of the Excel
+> session. It also skips the cleanup transaction: `DP_Stop` attempts every step
+> even after one fails, records what did not complete, and releases the lease
+> only once critical cleanup is proven clean.
+>
+> See [[Workbook lifecycle|Workbook-Lifecycle]] for the supported shutdown path.
 
 ---
 

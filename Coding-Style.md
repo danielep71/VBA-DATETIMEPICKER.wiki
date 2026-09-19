@@ -6,7 +6,7 @@
   <img alt="Comments" src="https://img.shields.io/badge/Comments-Above_executable_lines-6f42c1">
 </p>
 
-> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 This project follows a structured VBA style intended for maintainability, reviewability, and enterprise workbook usage.
 
@@ -81,6 +81,28 @@ On Error Resume Next
 ```
 
 Always make the error policy clear in the header.
+
+### `On Error` state is procedure-local
+
+A called routine cannot arm, disable or replace its caller's handler, whatever it
+does to its own. Do **not** re-arm a handler after a call merely because the
+callee used `On Error Resume Next` or `On Error GoTo 0`. Re-arm only where the
+procedure changed its **own** error mode and needs it back
+([#32](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/32)).
+
+The regression harness carried 42 such re-arms and 34 comments asserting the
+opposite rule before this was corrected. None of them did anything.
+
+### Capture `Err` before changing error mode
+
+Cleanup runs after the failure that triggered it and can fail in its own right.
+Capture `Err.Number` and `Err.Description` into locals **before** any cleanup,
+any `Err.Clear`, or any change of error mode, then report from those locals. A
+cleanup failure must never displace the failure that caused the cleanup
+([#48](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/48)).
+
+`Err.Source` is the exception: it is deliberately re-contextualized to name the
+raising procedure and the step it failed in.
 
 ---
 

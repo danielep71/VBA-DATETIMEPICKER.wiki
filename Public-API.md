@@ -6,7 +6,7 @@
   <img alt="Module" src="https://img.shields.io/badge/module-M_DatePicker-6f42c1">
 </p>
 
-> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`7d55cc7`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7d55cc76f0b32a393663ab605b3d2c3d5852a71f)
+> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 ---
 
@@ -92,7 +92,20 @@ Both decline unless the caller can prove it owns the lease. Refusing a second
 copy at startup would protect nothing while its shutdown still removed the
 owner's registrations.
 
-`DP_Stop` releases the lease last, after tearing down its own registrations.
+`DP_Stop` releases the lease last, and only when critical cleanup is proven
+clean. Teardown attempts every cleanup step even after one fails, and a lease-bar
+deletion that cannot be verified retains the local ownership token rather than
+discarding it — so a failed shutdown does not surrender the proof a later retry
+needs.
+
+Startup is deliberately asymmetric. A **fresh** `DP_Start` that fails rolls back
+its own work and releases the lease it acquired. A **repeated** `DP_Start` into a
+runtime that already owned the lease preserves that runtime instead, because
+rolling back would dismantle something already serving the user, and it never
+releases a lease that pre-existed the call.
+
+`DP_RepairRuntime` never releases the lease: repair means the same provider
+continues to own the session.
 
 ### `DP_RepairRuntime`
 
@@ -291,14 +304,18 @@ An array-formula cell is a **failure**, not a formula skip. Excel declines those
 writes silently through the object model, so they are refused before the attempt.
 
 Addresses are worksheet-qualified, in the form `SheetName!A1`. Each address list
-is capped at 25 entries and ends with a trailing ellipsis once the cap is passed.
-Counts stay exact however long the list gets.
+is capped at 25 entries. Counts stay exact however long the list gets.
 
-The cap is applied **per target area**, not per operation. A discontiguous write
-can therefore report up to 25 addresses per area in each category, which is more
-than a single reading of "capped at 25" suggests. The classification totals
-remain exact and complete either way — only the diagnostic strings are affected.
-Moving to one cap per operation is tracked for `v1.2.2`.
+The cap is applied **per write operation**, not per target area, and
+independently per outcome category: locked, formula-skipped and failed each
+retain up to 25 addresses across the whole operation, however many areas it
+spans.
+
+The structured address fields contain worksheet addresses only. Up to `v1.2.1` a
+list that exceeded the cap ended with a trailing ellipsis inside the field
+itself; that sentinel is gone. When a category retains fewer addresses than it
+classified, the shortfall is reported in the human-readable description instead,
+so a consumer parsing the address fields never has to strip a marker out of them.
 
 `WrittenCount` counts cells that reported a successful write. It is never derived
 by subtracting skips from the attempted count, because that treats anything which
@@ -456,6 +473,31 @@ M_Timer_ApplyClockMode
 M_Timer_Start
 M_Timer_Stop
 ```
+
+The live clock schedules each tick with an explicit delivery window,
+`LatestTime = EarliestTime + 30 seconds`, so a registration that cannot be shown
+to have fired can be shown to be dead. Cancellation matches the exact
+`EarliestTime` and `Procedure` that were scheduled; one that fails retains that
+registration rather than forgetting it, and refuses a restart until a stale
+callback arrives, a retry cancellation succeeds, or the retained `LatestTime`
+passes.
+
+Because a tick that misses its window is dropped rather than delayed,
+`M_Timer_EnsureHealthy(EntryPoint)` exists as a health-only bridge: it replaces
+an expired registration exactly once and does nothing else. A healthy
+registration produces no scheduling call at all.
+
+Grid-icon helpers act only on shapes they can prove they own. The shape name
+selects candidates; ownership is proven by a marker in `AlternativeText`:
+
+```text
+DatePicker Grid Entry Point                                     legacy
+DatePicker Grid Entry Point | dp-owner-v1=<provider-token>      current
+```
+
+where the token must match `\d{14}-\d{8}-[0-9A-F]{1,8}`. A blank, malformed or
+unknown-schema marker fails closed: the shape is never moved, resized, rebound,
+re-marked or deleted, and creation refuses rather than promoting over it.
 
 Policy:
 

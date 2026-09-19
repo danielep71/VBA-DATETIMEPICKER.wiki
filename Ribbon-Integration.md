@@ -6,7 +6,7 @@
   <img alt="Standard Module" src="https://img.shields.io/badge/location-standard_module-orange">
 </p>
 
-> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 The Date / Time Picker can be exposed through Excel Ribbon buttons by mapping RibbonX `onAction` callbacks to public VBA procedures.
 
@@ -31,7 +31,7 @@ Ribbon support is intentionally callback-based:
 |---|---|
 | `Ribbon_ShowPicker` | Opens or refreshes the Date / Time Picker |
 | `Ribbon_Reset` | Repairs DatePicker runtime state through `DP_RepairRuntime` |
-| `Ribbon_Demo` | Toggles the `DATE PICKER DEMO` worksheet visible / very hidden |
+| `Ribbon_Demo` | Builds the `DATE PICKER DEMO` worksheet on first use, then toggles it |
 
 The callbacks should stay thin. They should not duplicate calendar logic, write-back logic, settings logic, or manager logic.
 
@@ -90,9 +90,22 @@ Ribbon_Reset
     → informational success message
 
 Ribbon_Demo
-    → if DATE PICKER DEMO is visible, hide it very hidden
-    → otherwise show and activate it
+    → capture whether the demo sheet exists, and whether it is visible
+    → ensure the sheet exists, building it if it does not
+    → absent before      → show and activate
+    → existed, visible   → hide very hidden
+    → existed, hidden    → show and activate
 ```
+
+The state is captured **before** the sheet is ensured, because ensuring it builds
+it visible. Reading visibility afterwards cannot tell a sheet this command just
+created from one the user already had open — which is why, up to `v1.2.1`, the
+first click built the demo sheet and immediately hid it again, so the command
+appeared to do nothing.
+
+`xlSheetHidden` and `xlSheetVeryHidden` are one pre-existing state for this
+decision, so a demo sheet hidden either way is shown by the next click. Host
+resolution is unchanged.
 
 The reset success message is useful because repair can complete without an obvious visible change.
 

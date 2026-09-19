@@ -8,7 +8,7 @@
   <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-Optional-orange">
 </p>
 
-> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`7d55cc7`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7d55cc76f0b32a393663ab605b3d2c3d5852a71f)
+> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 This page explains how to import the Date / Time Picker into an Excel VBA project and preserve the source layout cleanly in GitHub.
 
@@ -83,10 +83,27 @@ A safe import order is:
 3. Import `cDatePickerLabelHook.cls`
 4. Import `UF_DatePicker.frm`
 5. Ensure `UF_DatePicker.frx` is in the same folder during import if present
-6. Compile the VBA project
-7. Add workbook lifecycle hooks
-8. Add RibbonX `customUI14.xml` if Ribbon buttons are required
-9. Run `DP_Start`
+6. Import `M_DP_DEMO.bas` and `M_DEMO_BUILDER.bas`
+7. Compile the VBA project
+8. Add workbook lifecycle hooks
+9. Add RibbonX `customUI14.xml` if Ribbon buttons are required
+10. Run `DP_Start`
+
+> [!IMPORTANT]
+> Step 6 is not optional. `M_DatePicker` exposes the Ribbon demo command, which
+> calls `DP_Demo_EnsureDemoSheet` in `M_DP_DEMO.bas`, which in turn calls
+> `M_DEMO_BUILDER.bas`. Omitting the demo source leaves an unresolved reference
+> at **Debug → Compile VBAProject**.
+>
+> ```text
+> M_DatePicker.bas  ->  M_DP_DEMO.bas  ->  M_DEMO_BUILDER.bas
+> M_cDP_Test.bas    ->  M_DEMO_BUILDER.bas
+> ```
+>
+> The regression pack needs `M_DEMO_BUILDER.bas` in its own right. Production
+> source depending on demonstration source is recorded as current fact rather
+> than intended architecture; removing it is
+> [#86](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/86).
 
 In the VBE, use:
 

@@ -6,7 +6,7 @@
   <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-hard_boundaries-orange">
 </p>
 
-> **Applies to:** `v1.2.1` &nbsp;·&nbsp; **Reviewed commit:** [`7d55cc7`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7d55cc76f0b32a393663ab605b3d2c3d5852a71f)
+> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 The workbook lifecycle should be thin. Let the manager own high-frequency Excel interaction, and let workbook events start or stop the component safely.
 
@@ -205,6 +205,15 @@ End Sub
 </p>
 
 Call `DP_Stop`. It is the supported shutdown API, not something you implement
+
+Shutdown is a transaction. Every cleanup step is attempted even after an earlier
+one fails, each outcome is recorded, and the provider lease is released **last**,
+only once critical cleanup is proven clean. A lease-bar deletion that cannot be
+verified retains the local ownership token rather than discarding it, so a failed
+shutdown does not surrender the proof a later retry needs.
+
+That is why a hand-rolled teardown is worse than it looks: it does not just skip
+ownership verification, it also decides that cleanup succeeded without checking.
 yourself.
 
 ```vb

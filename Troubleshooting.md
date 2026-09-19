@@ -6,7 +6,7 @@
   <img alt="Artifacts" src="https://img.shields.io/badge/Artifacts-events_icons_forms-blue">
 </p>
 
-> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 This page lists common runtime symptoms and practical fixes.
 
@@ -220,23 +220,24 @@ mSettingsPanelHooks
 ```vb
 Public Sub DP_Admin_FullRepair()
 
-    On Error Resume Next
-
-    Application.EnableEvents = True
-    DP_Close
-    M_Timer_Stop
-    M_ContextMenu_Remove
-    M_KeyboardShortcut_Remove
-    M_GridIcon_PurgeAll
-    Set gDP_Manager = Nothing
-
-    Err.Clear
-    On Error GoTo 0
-
-    DP_Start
+    DP_RepairRuntime
 
 End Sub
 ```
+
+`DP_RepairRuntime` is the supported recovery path. It runs the same cleanup
+transaction as shutdown — every step attempted even after one fails, each
+outcome recorded — then rebuilds the runtime, and only if that cleanup proved
+clean. It never releases the provider lease, because repair means the same
+provider continues to own the session. It also forces
+`Application.EnableEvents` back on deliberately, since a caller that left it off
+is the usual reason repair is needed.
+
+> [!WARNING]
+> Earlier versions of this page suggested clearing `gDP_Manager` and calling the
+> removal helpers by hand under `On Error Resume Next`. Do not do that. It
+> bypasses ownership verification, leaves the provider lease held so no project
+> can reclaim it, and declares cleanup successful without checking any of it.
 
 Use this in a demo workbook or during development.
 

@@ -6,7 +6,7 @@
   <img alt="Runtime" src="https://img.shields.io/badge/Runtime-Excel_integrated-blue">
 </p>
 
-> **Applies to:** `v1.2.0` &nbsp;·&nbsp; **Reviewed commit:** [`6435c91`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/6435c9170f1707a6269f2e307d158a0faf0cae21)
+> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 The Date / Time Picker is organized as a small Excel/VBA runtime component rather than a single monolithic UserForm.
 
@@ -180,10 +180,51 @@ Cleanup is intentionally layered:
 Close picker only       → DP_Close
 Feature disabled        → remove specific integration artifact
 Save / print            → optional transient cleanup, depending on workbook policy
-Workbook close          → hide demo sheet, remove manager, menu, shortcut, timer, form, icons
-Repair                  → re-enable events + purge icons + recreate manager
-Ribbon demo toggle      → show visible demo sheet, or hide it if already visible
+Workbook close          → DP_Stop
+Repair                  → DP_RepairRuntime
+Ribbon demo toggle      → decide from the state before the sheet is ensured
 ```
+
+### Teardown is a transaction
+
+`DP_Stop` and `DP_RepairRuntime` do not simply call the removal helpers in
+sequence. Every cleanup step is attempted even after an earlier one fails, each
+outcome is recorded, and the provider lease is released **last** — only once the
+critical steps are proven clean. A lease-bar deletion that cannot be verified
+retains the local ownership token rather than discarding it, so a failed shutdown
+does not surrender the proof a later retry needs.
+
+Startup is deliberately asymmetric. A fresh `DP_Start` that fails rolls back its
+own work and releases the lease it acquired; a repeated `DP_Start` into a runtime
+that already owned the lease preserves that runtime, and never releases a lease
+that pre-existed the call. `DP_RepairRuntime` never releases the lease at all.
+
+> [!IMPORTANT]
+> Do not hand-roll teardown from the individual helpers. Doing so bypasses
+> ownership verification, leaves the lease held for the rest of the Excel
+> session, and declares cleanup successful without checking any of it.
+
+### Ownership of shared artifacts
+
+Two artifacts are shared with the Excel process rather than owned outright by the
+component, so both are proven before they are touched.
+
+Grid-icon shapes carry a durable marker in `AlternativeText`. The `DP_GridIcon`
+name selects candidates; the marker proves ownership:
+
+```text
+DatePicker Grid Entry Point                                     legacy
+DatePicker Grid Entry Point | dp-owner-v1=<provider-token>      current
+```
+
+A blank, malformed or unknown-schema marker fails closed — the shape is never
+moved, resized, rebound, re-marked or deleted, and creation refuses rather than
+promoting over it.
+
+Live-clock registrations carry their own identity. Each tick is scheduled with
+`LatestTime = EarliestTime + 30 seconds`, and cancellation matches the exact
+`EarliestTime` and `Procedure` that were scheduled. A cancellation that fails
+retains that registration and refuses a restart until it can be shown to be gone.
 
 ---
 
