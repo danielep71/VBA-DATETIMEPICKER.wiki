@@ -51,7 +51,7 @@ The feature should be split across three layers:
 ```text
 M_DatePicker
     M_Window_BeginUserFormDrag
-        - resolves form window handle
+        - resolves the form window handle through M_Window_GetUserFormHwnd
         - calls ReleaseCapture
         - sends WM_NCLBUTTONDOWN / HTCAPTION
 
@@ -61,9 +61,9 @@ UF_DatePicker
         - delegates to M_Window_BeginUserFormDrag Me
 
 cDatePickerLabelHook
-    mLabel_MouseDown
-        - checks DragEnabled
-        - routes to UF_Form_BeginDrag
+    the hooked label's MouseDown event
+        - checks the DragEnabled flag set at Initialize
+        - routes to UF_Form_BeginDrag on the owner form
 ```
 
 This keeps WinAPI implementation out of the form and out of the hook class.
@@ -162,6 +162,18 @@ If the form does not move:
 - Confirm the active surface is passive and receives MouseDown
 - Confirm `UF_Form_BeginDrag` is Public
 
+> [!IMPORTANT]
+> The first two are not hygiene items. The window handle is resolved by
+> `M_Window_GetUserFormHwnd` through
+> `FindWindow("ThunderDFrame", <form caption>)`, so the caption **is** the lookup
+> key. A blank caption makes the function return zero immediately, and a caption
+> shared with another open UserForm can resolve the wrong window.
+>
+> This is why the caption is not purely cosmetic:
+> [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88) aligns the
+> user-facing names, and any change to `DP_FORM_CAPTION` must keep it non-blank
+> and distinctive enough to identify this form while it is open.
+
 ---
 
 ## ✅ Drag checklist
@@ -176,6 +188,4 @@ If the form does not move:
 - ✅ only passive header surfaces are drag-enabled
 - ✅ active controls keep normal click behavior
 - ✅ Mac / unsupported platforms fail safely
-
-
 
