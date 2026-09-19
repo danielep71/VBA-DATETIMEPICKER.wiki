@@ -19,23 +19,50 @@ The Date / Time Picker is designed to be customized through constants and settin
   <img alt="Caption" src="https://img.shields.io/badge/caption-Date_%2F_Time_Picker-blue">
 </p>
 
-Use this user-facing caption consistently:
+The intended user-facing caption is:
 
 ```text
 Date / Time Picker
 ```
 
-Keep stable technical identifiers unchanged:
+> [!IMPORTANT]
+> The product does not currently use it consistently. Four different spellings
+> are in source:
+>
+> ```text
+> DP_FORM_CAPTION           "DATETIME PICKER"      form title bar
+> customUI14.xml            "DateTime Picker"      Ribbon tab and group
+> DP_MSGBOX_TITLE           "Date / Time Picker"   message boxes
+> DP_CONTEXT_MENU_CAPTION   "Date Picker"          right-click entry
+> ```
+>
+> Aligning them is
+> [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88). Until it
+> lands, change a caption only through its constant, and expect the others not
+> to match.
+>
+> `DP_FORM_CAPTION` carries an extra constraint: the window handle is resolved
+> by `FindWindow("ThunderDFrame", <form caption>)`, so it must stay non-blank and
+> distinctive enough to identify the form while it is open, or borderless drag
+> resolves the wrong window.
+
+Names that must not change, and why they differ:
 
 ```text
-VBA-DATETIMEPICKER
-VBA_DATETIMEPICKER
-Ribbon_ShowPicker / Ribbon_Reset / Ribbon_Demo
-UF_DatePicker
-M_DatePicker
-DP_Show
-DP_Click
+VBA_DATETIMEPICKER      registry application name, context-menu tag and lease
+                        bar; renaming orphans settings, strands menu entries and
+                        splits the provider-lease protocol
+Ribbon_ShowPicker       bound by name from customUI14.xml onAction attributes
+Ribbon_Reset
+Ribbon_Demo
+DP_Show / DP_Click      supported API that host code calls
+M_DatePicker            module and form names that imports and qualified macro
+UF_DatePicker           names depend on
 ```
+
+`VBA-DATETIMEPICKER`, with the hyphen, is only the GitHub repository name. It
+appears nowhere in the source, so nothing at runtime depends on it — see
+[[Home]].
 
 ---
 
@@ -146,7 +173,6 @@ If you add a setting, update all of these areas:
 9. demo/regression checklist
 
 ---
----
 
 ## 🪟 Borderless drag surface customization
 
@@ -169,7 +195,7 @@ Settings icons        → not draggable
 
 This keeps the form movable while preserving normal click behavior for active controls.
 
-
+---
 
 ## ✅ Customization checklist
 
