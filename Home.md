@@ -70,20 +70,63 @@ For a first pass, read the pages in this order:
   <img alt="Compatibility" src="https://img.shields.io/badge/Compatibility-VBA_DATETIMEPICKER-blue">
 </p>
 
-The preferred user-facing name is:
+The project separates **user-facing captions** from **stable technical
+identifiers**. They are different kinds of name and they change under different
+rules.
+
+### User-facing caption
 
 ```text
 Date / Time Picker
 ```
 
-The internal repository/project identity remains:
+Used in message-box titles and in the text the component shows a user. Captions
+are display text: they can be changed freely, and changing one breaks nothing.
+
+### Repository name
 
 ```text
 VBA-DATETIMEPICKER
+```
+
+The GitHub repository name. It appears in URLs and does not appear in the source
+at all, so nothing at runtime depends on it.
+
+### Runtime identifiers
+
+```text
 VBA_DATETIMEPICKER
 ```
 
-Do not rename registry keys, command-bar tags, module names, class names, or public macros merely to improve display text. The project intentionally separates **user-facing captions** from **stable technical identifiers**.
+The underscore form is not an alternative spelling of the repository name. It is
+the value of four identifiers the component uses to find its own state at
+runtime:
+
+| Identifier | Binds |
+| --- | --- |
+| `DP_SETTINGS_APP_NAME` | the registry application name every user's settings are stored under |
+| `DP_CONTEXT_MENU_TAG` | the tag used to locate and remove the component's own context-menu controls |
+| `DP_LEASE_BAR_NAME` | `__VBA_DATETIMEPICKER_RUNTIME_PROVIDER_LEASE__` |
+| `DP_LEASE_MARKER_TAG` | `VBA_DATETIMEPICKER_RUNTIME_LEASE_OWNER` |
+
+> [!CAUTION]
+> Do not rename these to match the repository name or to improve display text.
+> Each one is load-bearing for compatibility with copies already deployed:
+>
+> - **Settings** are read and written through `GetSetting` and `SaveSetting`
+>   keyed on the application name. Rename it and every existing user silently
+>   reverts to defaults — their preferences are still in the registry, under a
+>   name nothing reads any more.
+> - **Context-menu entries** registered by an older copy carry the old tag. A
+>   renamed build cannot find them, so they are never removed.
+> - **The provider lease** is a command bar that two copies can only share if
+>   they agree on its name. Rename it and a new copy becomes invisible to an
+>   older one; both then claim ownership of the Excel session. That is the
+>   mixed-version hazard the `pre-v1.2.0` boundary describes, and renaming would
+>   create a second one.
+>
+> The source comments call these "legacy" identifiers. They are retained because
+> they are load-bearing, not because changing them was overlooked.
 
 ---
 
