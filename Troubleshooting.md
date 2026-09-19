@@ -19,7 +19,9 @@ This page lists common runtime symptoms and practical fixes.
   <img alt="Cause" src="https://img.shields.io/badge/Cause-File_blocked_or_disabled-orange">
 </p>
 
-After installing `DATETIMEPICKER.xlam`, the Ribbon button, right-click entry, or `Ctrl + Shift + D` may be missing.
+After installing the published `.xlam` — the filename carries the version, for
+example `DATETIMEPICKER.v1.2.1.xlam` — the Ribbon button, right-click entry, or
+`Ctrl + Shift + D` may be missing.
 
 Likely causes:
 
@@ -30,12 +32,80 @@ Likely causes:
 Fix:
 
 ```text
-Right-click DATETIMEPICKER.xlam → Properties → tick Unblock → OK
+Right-click the .xlam → Properties → tick Unblock → OK
 File → Options → Add-ins → Manage: Excel Add-ins → Go… → confirm it is ticked
 File → Options → Add-ins → Manage: Disabled Items → Go… → re-enable if listed
 ```
 
 Then reopen Excel so the add-in startup runs `DP_Start`.
+
+---
+
+## 🔐 Nothing works, or every entry point refuses
+
+<p align="left">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Every_path_refused-red">
+  <img alt="Cause" src="https://img.shields.io/badge/Cause-Stranded_provider_lease-orange">
+</p>
+
+If `DP_Show`, `DP_Start`, `DP_Stop` and `DP_RepairRuntime` all refuse with a
+message about another provider owning the session, the provider lease is
+stranded.
+
+The lease lives for the Excel **process**, while the token proving ownership
+lives in VBA **module state**. Anything that clears module state without
+releasing the lease leaves it owned by nobody:
+
+```text
+re-importing a module
+resetting the VBA project
+an unhandled error that reset the project
+```
+
+This is the single most common cause of "it stopped working after I imported
+the code", and it is not a defect — it is the lease doing its job with no
+surviving claimant.
+
+Fix, in order of preference:
+
+```text
+1. Restart Excel                       always clears it, no risk
+2. DP_ForceReleaseProviderLease        only when no other copy is running
+   then DP_Start
+```
+
+Force-releasing a lease a live copy still owns lets a second copy acquire one,
+which is the configuration the lease exists to prevent. See
+[[Public API|Public-API]].
+
+> [!NOTE]
+> `DP_RepairRuntime` cannot fix this. It verifies ownership before doing
+> anything and refuses when the caller cannot prove it — so in this situation it
+> is part of the symptom, not the remedy.
+
+---
+
+## 🧱 The project will not compile after import
+
+<p align="left">
+  <img alt="Symptom" src="https://img.shields.io/badge/Symptom-Compile_error-red">
+  <img alt="Cause" src="https://img.shields.io/badge/Cause-Missing_demo_modules-orange">
+</p>
+
+An unresolved `DP_Demo_EnsureDemoSheet` at **Debug → Compile VBAProject** means
+the `demo/` modules were not imported. `M_DatePicker` exposes the Ribbon demo
+command, which reaches into `demo/M_DP_DEMO.bas`, which calls
+`demo/M_DEMO_BUILDER.bas`:
+
+```text
+M_DatePicker.bas  ->  M_DP_DEMO.bas  ->  M_DEMO_BUILDER.bas
+M_cDP_Test.bas    ->  M_DEMO_BUILDER.bas
+```
+
+Both demo modules are required for a compilable project, and the regression pack
+needs `M_DEMO_BUILDER.bas` in its own right. See
+[[Installation and Import|Installation-and-Import]] and
+[#86](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/86).
 
 ---
 
@@ -181,11 +251,11 @@ Force reload:
 M_Settings_Load
 ```
 
-Repair runtime:
-
-```vb
-DP_RepairRuntime
-```
+> [!NOTE]
+> `DP_RepairRuntime` does not repair settings. It rebuilds the runtime and
+> touches persisted values only insofar as `M_Settings_EnsureLoaded` loads them
+> if nothing has yet. There is no routine that resets settings to defaults —
+> defaults apply only where a stored value is missing or unparseable.
 
 ---
 
@@ -307,19 +377,19 @@ Likely causes:
 - Drag was assigned to the wrong label
 - The drag-enabled label hook was not stored in a live collection
 
-Fix:
+There is no command to run here — drag is initiated by a `MouseDown` on a
+drag-enabled label, not by a macro. `M_Window_BeginUserFormDrag` takes the form
+object and is called from inside the form by `UF_Form_BeginDrag`.
 
-```vb
-M_Window_BeginUserFormDrag Me
-```
+Check instead:
 
-Confirm the form exposes:
-
-```vb
-UF_Form_BeginDrag
-```
-
-and that only the passive header banner is initialized with drag behavior enabled.
+- `M_Platform_CanUseWinAPI` returns `True`
+- the form caption is not blank and not shared with another open UserForm —
+  the handle is resolved by `FindWindow("ThunderDFrame", <caption>)`, so the
+  caption is the lookup key
+- `UF_Form_BeginDrag` is `Public`
+- only the passive header banner was initialized with `DragEnabled:=True`
+- the drag-enabled hook is stored in a live form-level collection
 
 ---
 
