@@ -2,28 +2,93 @@
 
 > **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
-Updated for the latest DatePicker integration model.
+This page records what changed in the wiki, by release. Component changes are in
+the repository
+[`CHANGELOG.md`](https://github.com/danielep71/VBA-DATETIMEPICKER/blob/main/CHANGELOG.md).
 
-## v1.2.2 — contracts, ownership and transactions
+## v1.2.2 — contracts, ownership, and a full source-verified review
 
-Updated:
+Every page was read top to bottom against `029d3d4` and each factual claim
+checked against source, rather than scanned for known problems. That distinction
+matters: an earlier targeted pass over the same pages missed several defects that
+only the full read found, and a patched page is indistinguishable from a reviewed
+one once committed.
 
-- `Public-API.md`: diagnostic address caps are per write operation and per
-  outcome category, and the truncation sentinel inside the address fields is
-  gone (#51); grid-icon ownership marker grammar (#53); bounded live-clock
-  delivery window and the health-only bridge (#27); transactional shutdown and
-  the fresh-versus-repeated startup asymmetry (#50)
-- `Testing-and-Demo-Guide.md`: 28 standard suites / 29 with UI smoke, figures
-  taken from an observed run rather than quoted from the page, and the harness
-  dependency on `M_DEMO_BUILDER.bas`
-- `Ribbon-Integration.md` and `Demo-Sheet-Lifecycle.md`: the demo toggle decides
-  from the state captured before the sheet is ensured (#64)
-- `Installation-and-Import.md`: the demo modules are required to compile, not
-  optional (#86)
-- `In-Grid-Icon-Context-Menu-and-Keyboard.md`: the hand-rolled shutdown recipe is
-  replaced by `DP_Stop`, which it had contradicted since #17
-- `Workbook-Lifecycle.md`: shutdown as a transaction, lease released last and
-  only on proven-clean cleanup
+### Claims that were wrong
+
+- **Address caps** described as per target area with a trailing ellipsis inside
+  the structured fields. Both changed in `#51`; a consumer written against the
+  old text would still be stripping a marker that no longer appears
+  (`Public-API`).
+- **Regression figures** published as 24 suites and 431 assertions against an
+  actual 28 and 879 (`Testing-and-Demo-Guide`).
+- **The demo toggle** described in its pre-`#64` two-state form on nine
+  different pages.
+- **Hand-rolled teardown** — clearing `gDP_Manager` and calling the removal
+  helpers directly — taught on five pages, including as a copy-ready admin macro
+  and as a release-gate verification step. It bypasses ownership verification,
+  strands the provider lease and declares cleanup successful without checking.
+- **`DP_RepairRuntime` recommended where it cannot work**: after a VBA reset, a
+  module re-import, or a completed `BeforeClose`. It verifies ownership and
+  refuses in all three.
+- **`M_Picker_EnsureManager`** documented with an `EventsDisabledByCaller`
+  parameter that no longer exists.
+- **A `Private` routine** documented as public API on two pages
+  (`DP_DemoSheet_GetSafeVisibleSheet`).
+- **The published asset name**, wrong on four pages.
+- **The Ribbon button label** given as `Repair Runtime`; it is `Reset`.
+- **An import order that does not compile**, and a "minimum source files" list
+  omitting both demo modules.
+- **The repository structure** missing seven entries added since `v1.2.0`.
+
+### Contracts now documented
+
+- Grid-icon ownership marker grammar, including the exact `v1` token pattern and
+  fail-closed behaviour (`#53`)
+- Live-clock registration identity, the 30-second delivery window, the
+  unresolved-registration barrier and its three drains, and the health-only
+  bridge (`#27`)
+- Transactional shutdown and repair, lease released last and only on
+  proven-clean cleanup, and the fresh-versus-repeated startup asymmetry (`#50`)
+- Demo fast mode, including that a built sheet is still a failed operation when
+  Application state could not be restored (`#52`)
+- The three-state demo toggle and why state must be captured before the sheet is
+  ensured (`#64`)
+- Operation-level, per-category address budgets (`#51`)
+
+### Defects found in source while reviewing
+
+- Four different user-facing spellings of the component's name (`#88`)
+- `Ribbon_Reset` reports success when repair refused (`#89`)
+- `Ribbon_HideDemo` is `Public` and bound to nothing in the shipped Ribbon
+  (`#25`)
+- `src/` does not compile without `demo/` (`#86`)
+
+### Structural
+
+- `Release-Checklist` reduced from a second release procedure to a pointer. The
+  wiki cannot be updated atomically with a pull request, so a duplicated
+  procedure drifts and the copy people read is the wrong one.
+- `Home` stripped of internal QA bookkeeping and maintainer instructions.
+- Stale work items removed — several pages still instructed readers to remove
+  code that had already been removed.
+
+## v1.2.0 — Ribbon, drag and demo sheet
+
+Added:
+
+- `Ribbon-Integration.md`
+- `Borderless-Drag-and-WinAPI.md`
+- `Demo-Sheet-Lifecycle.md`
+
+Themes introduced in this release:
+
+- Ribbon callbacks: `Ribbon_ShowPicker`, `Ribbon_Reset`, `Ribbon_Demo`
+- default keyboard shortcut: `Ctrl + Shift + D`
+- borderless form drag via a custom passive header surface
+- demo sheet toggle behaviour
+- demo sheet hidden on open and close
+- no demo hiding on save, because of AutoSave
 
 ## v1.1.0 — add-in distribution and lifecycle API
 
@@ -37,18 +102,3 @@ Updated:
 
 - `Release-Checklist.md`: `.xlam` build/attach steps, `.gitignore`/`dist` hygiene, and a docs-sync step
 - Public API surface: `DP_Preload` (warm the form) and `DP_Hide` (keep it loaded for fast reuse)
-
-## Added
-
-- `Ribbon-Integration.md`
-- `Borderless-Drag-and-WinAPI.md`
-- `Demo-Sheet-Lifecycle.md`
-
-## Updated themes
-
-- Ribbon callbacks: `Ribbon_ShowPicker`, `Ribbon_Reset`, `Ribbon_Demo`
-- default keyboard shortcut: `Ctrl + Shift + D`
-- borderless form drag via custom passive header surface
-- demo sheet toggle behavior
-- demo sheet hidden on open and close
-- no demo hiding on save because of AutoSave
