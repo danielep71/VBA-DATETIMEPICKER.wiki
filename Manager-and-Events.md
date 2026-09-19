@@ -50,8 +50,10 @@ The manager stores a `WithEvents` reference to Excel Application. It can only re
 Application.EnableEvents = True
 ```
 
-`M_Picker_EnsureManager` **preserves** the caller's event state. It reports what
-it found through its `EventsDisabledByCaller` output and changes nothing:
+`M_Picker_EnsureManager` **preserves** the caller's event state and changes
+nothing. The routine is parameterless: up to `v1.2.1` it carried an optional
+`EventsDisabledByCaller` output flag, which has been removed. The same fact is
+still reported through the `EventsDisabledByCaller` field of `DP_WriteResult`.
 
 ```text
 M_Picker_EnsureManager must not alter Application.EnableEvents
@@ -109,7 +111,29 @@ UI cleanup may touch workbook state
 Excel may raise another event
 ```
 
-The guard should ensure only one manager refresh path runs at a time.
+The guard should ensure only one manager refresh path runs at a time. It is
+readable through `Is_Busy`.
+
+### Public surface
+
+The manager exposes a small, deliberate surface:
+
+```text
+Is_Hooked              the WithEvents reference is live
+Is_Busy                a guarded refresh or teardown is running
+Is_PickerLoaded        the form is loaded
+PickerVisible          the form is loaded and visible
+Should_ShowGridIcon    eligibility decision for one target cell
+Handle_SelectionChange
+Handle_WorksheetChange
+Handle_WorkbookContextChange
+Clear_AllDatePickerUI
+Reset_DatePickerUI
+```
+
+The `Handle_*` routines are the entry points the event handlers delegate to,
+which is what makes the eligibility and refresh logic testable without raising
+real Excel events.
 
 ---
 
@@ -169,7 +193,6 @@ Normalize_TargetCell
 This design keeps eligibility logic outside the form.
 
 ---
----
 
 ## 🎛️ Interaction with Ribbon callbacks
 
@@ -189,7 +212,7 @@ DP_DemoSheet_HideVeryHidden
 
 The manager remains responsible for Application-level events and high-frequency worksheet context changes. Ribbon callbacks are user-facing entry points into the same runtime path.
 
-
+---
 
 ## ✅ Manager checklist
 
