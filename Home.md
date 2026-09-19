@@ -14,20 +14,10 @@
 
 > **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
-> ### ✅ Verified against v1.2.0
->
-> Navigation, file paths, the public API surface, and the write-back,
-> formula-preservation, window-style, keyboard-shortcut, settings-namespace and
-> runtime-provider behavior have all been checked against `v1.2.0` source.
->
-> The two areas previously deferred are now documented: registry and settings
-> scope in [Settings and Configuration](Settings-and-Configuration), and running
-> more than one DatePicker copy in one Excel session in
-> [Workbook Lifecycle](Workbook-Lifecycle) and [Public API](Public-API).
->
-> Every page records the commit it was reviewed against. The source-to-wiki
-> verification pass is
-> [#17](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/17).
+> Every page records the release and the commit it was reviewed against. Where
+> this wiki and the
+> [repository documents](https://github.com/danielep71/VBA-DATETIMEPICKER)
+> disagree, the repository is authoritative.
 
 ---
 
@@ -122,23 +112,37 @@ Do not rename registry keys, command-bar tags, module names, class names, or pub
   <img alt="Usage" src="https://img.shields.io/badge/Usage-GitHub_Wiki-blue">
 </p>
 
-Use the sidebar for navigation. If you are publishing these files to GitHub Wiki, copy each `.md` file into the wiki repository using the same filename.
+Use the sidebar for navigation.
 
+---
 
-## 🆕 Recent integration additions
+## 🔌 Integration surface
 
 <p align="left">
-  <img alt="Ribbon" src="https://img.shields.io/badge/New-Ribbon_callbacks-217346">
-  <img alt="Demo" src="https://img.shields.io/badge/New-Demo_sheet_toggle-blue">
-  <img alt="Drag" src="https://img.shields.io/badge/New-Borderless_drag-6f42c1">
+  <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-Callbacks-217346">
+  <img alt="Demo" src="https://img.shields.io/badge/Demo-Sheet_toggle-blue">
+  <img alt="Drag" src="https://img.shields.io/badge/UserForm-Borderless_drag-6f42c1">
 </p>
 
-This wiki version reflects the latest integration model:
+Beyond the picker itself, the component exposes:
 
-- 🎛️ Ribbon callbacks for **Show Picker**, **Repair Runtime**, and **Demo**
-- ⌨️ Global launch shortcut through **Ctrl + Shift + D**
+- 🎛️ Ribbon callbacks for **Show Picker**, **Repair Runtime** and **Demo**
+- ⌨️ A global launch shortcut, **Ctrl + Shift + D**
 - 🪟 Optional borderless UserForm movement through a custom drag surface
-- 📘 Demo-sheet lifecycle using **VeryHidden on open / close** and a **Ribbon toggle** for showing or hiding the demo sheet
-- 💾 No demo-sheet hiding on save, to avoid disrupting AutoSave workflows
+- 📘 A demo sheet, very hidden on open and close, with a Ribbon toggle that
+  builds it on first use — see [Demo Sheet Lifecycle](Demo-Sheet-Lifecycle)
+- 💾 No demo-sheet hiding on save, so AutoSave workflows are not disrupted
+
+Each of these is registered application-wide, which is why the component claims
+a one-provider lease and tears itself down through a single supported path. See
+[Workbook Lifecycle](Workbook-Lifecycle) and [Architecture](Architecture).
+
+---
+
+## 🗒️ What changed in each release
+
+Per-release wiki changes are recorded in [Update Notes](UPDATE_NOTES). Component
+changes are in the repository
+[`CHANGELOG.md`](https://github.com/danielep71/VBA-DATETIMEPICKER/blob/main/CHANGELOG.md).
 
 
