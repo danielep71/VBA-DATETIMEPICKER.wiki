@@ -43,16 +43,34 @@ VBA-DATETIMEPICKER/
 │  └─ M_DP_DEMO.bas
 ├─ dist/
 │  └─ README.md                  # points to the Releases page
+├─ docs/
+│  └─ RELEASE_CERTIFICATION_TEMPLATE.md
 ├─ assets/
 ├─ images/
+├─ .github/
+│  ├─ ISSUE_TEMPLATE/
+│  ├─ PULL_REQUEST_TEMPLATE.md
+│  └─ workflows/
+├─ .editorconfig
+├─ .gitattributes                # line-ending policy — see below
+├─ .gitignore
+├─ VERSION                       # release-candidate version marker
 ├─ README.md
 ├─ INSTALLATION.md
 ├─ CONTRIBUTING.md
+├─ RELEASING.md
 ├─ CHANGELOG.md
 ├─ SECURITY.md
 ├─ CODE_OF_CONDUCT.md
 └─ LICENSE
 ```
+
+> [!CAUTION]
+> `.gitattributes` is load-bearing, not housekeeping. It fixes CRLF for the
+> exported VBA sources and LF for Markdown, which is what lets a `.bas` or `.frm`
+> survive a round trip through git and back into the VBE. Committing exported
+> source with the wrong line endings, or removing this file, can corrupt every
+> module at once in a way that is not visible in a diff.
 
 > [!IMPORTANT]
 > **No demo workbook is tracked in the repository.** Through `v1.2.0` this page
