@@ -41,6 +41,12 @@ The repository is intentionally more than a UserForm. It contains a small runtim
 - 🖼️ **`UF_DatePicker.frm`** — runtime-built modeless UserForm UI
 - 🧷 **`cDatePickerLabelHook.cls`** — lightweight `WithEvents` router for runtime-created labels
 
+Those four are the runtime framework. They are not by themselves a compilable
+project: `M_DatePicker` reaches into `demo/M_DP_DEMO.bas` for the Ribbon demo
+command, so the demo source is required at compile time too. See
+[Installation and Import](Installation-and-Import) and
+[#86](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/86).
+
 ---
 
 ## 🗺️ Recommended reading path
@@ -169,7 +175,8 @@ Use the sidebar for navigation.
 
 Beyond the picker itself, the component exposes:
 
-- 🎛️ Ribbon callbacks for **Show Picker**, **Repair Runtime** and **Demo**
+- 🎛️ Ribbon buttons for **Show Picker**, **Reset** and **Demo**, bound to the
+  `Ribbon_ShowPicker`, `Ribbon_Reset` and `Ribbon_Demo` callbacks
 - ⌨️ A global launch shortcut, **Ctrl + Shift + D**
 - 🪟 Optional borderless UserForm movement through a custom drag surface
 - 📘 A demo sheet, very hidden on open and close, with a Ribbon toggle that

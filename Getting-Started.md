@@ -144,7 +144,7 @@ In-grid icon
 Ctrl + Shift + D
 ```
 
-For Excel UI callbacks such as shapes, context menu entries, and shortcuts, use the public callback wrapper configured by the project. Ribbon buttons should call the dedicated Ribbon callback, normally `Ribbon_ShowPicker`, which delegates to `DP_Show`.
+For Excel UI callbacks such as shapes, context-menu entries and shortcuts, use `DP_Click`, the public wrapper the project assigns to those surfaces. Ribbon buttons call the Ribbon callbacks — `Ribbon_ShowPicker`, `Ribbon_Reset` and `Ribbon_Demo` — whose names must match the `onAction` attributes in `customUI14.xml` exactly.
 
 ---
 
@@ -192,5 +192,5 @@ After import and startup:
 - ✅ Now writes a date-time value
 - ✅ `DP_Close` closes the form without leaving visible artifacts
 - ✅ `DP_RepairRuntime` restores behavior after deliberately setting `Application.EnableEvents = False`
-- ✅ Ribbon `Show Picker`, `Repair Runtime`, and `Demo` callbacks work when RibbonX is included
+- ✅ Ribbon `Show Picker`, `Reset` and `Demo` buttons work when RibbonX is included
 - ✅ borderless form can be moved from the custom drag surface when WinAPI capability is available

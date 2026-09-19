@@ -132,7 +132,6 @@ File → Import File...
 Then select each exported source file.
 
 ---
----
 
 ## 🧩 Installing the prebuilt add-in (`.xlam`)
 
@@ -244,16 +243,26 @@ Ribbon_Demo
 
 The RibbonX `onAction` names must match the public callback names exactly.
 
-If the demo workbook contains a `DATE PICKER DEMO` worksheet, the Ribbon demo button should toggle it:
+The Ribbon demo button builds the `DATE PICKER DEMO` worksheet on first use,
+then toggles it. The decision is taken from the sheet's state **before** the
+sheet is ensured to exist:
 
 ```text
-Demo sheet hidden      → show and activate it
-Demo sheet visible     → hide it very hidden
+absent before          → build, then show and activate
+existed, hidden        → show and activate
+existed, visible       → hide it very hidden
 ```
+
+`xlSheetHidden` and `xlSheetVeryHidden` are one pre-existing state here. Reading
+visibility *after* ensuring the sheet exists does not work: ensuring builds it
+visible, so the check cannot tell a sheet the command just created from one the
+user already had open — which is why the first click used to build the demo
+sheet and immediately hide it again
+([#64](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/64)).
 
 Do not hide the demo sheet during `Workbook_BeforeSave` if AutoSave is used, because AutoSave can fire while the user is actively using the demo surface.
 
-
+---
 
 ## 🧱 Class instancing
 
@@ -315,7 +324,8 @@ imported. They are required to compile — see the import order above.
   <img alt="MSForms" src="https://img.shields.io/badge/MSForms-Required-blue">
 </p>
 
-The project depends on the standard Excel VBA environment and MS Forms. Typical references include:
+The project depends on the standard Excel VBA environment and MS Forms. A
+default Excel VBA project already carries what it needs:
 
 ```text
 Visual Basic For Applications
@@ -326,6 +336,12 @@ Microsoft Forms 2.0 Object Library
 ```
 
 The Forms reference is normally added automatically when a UserForm is present.
+
+No reference has to be added by hand. Where the component uses objects outside
+that set — `Scripting.Dictionary` for the qualified-name cache and
+`MSXML2.DOMDocument.6.0` for Base64 decoding — it creates them through
+`CreateObject`, so no design-time reference to the Scripting Runtime or MSXML is
+required and none should be added.
 
 ---
 
