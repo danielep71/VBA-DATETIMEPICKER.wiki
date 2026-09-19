@@ -161,7 +161,8 @@ Run after every import or release build:
 7. Confirm value is written to ActiveCell
 8. Run `DP_Close`
 9. Run `M_GridIcon_PurgeAll`
-10. Save workbook and confirm no visible disruption if AutoSave is enabledible icon remains
+10. Save the workbook and confirm no visible disruption when AutoSave is enabled
+11. Run `DP_Stop` and confirm no grid icon, menu entry or shortcut remains
 
 ---
 
@@ -190,7 +191,10 @@ Application.EnableEvents = False
 DP_RepairRuntime
 ```
 
-Expected result: events are re-enabled, stale icons are purged, manager is recreated, current context refreshes.
+Expected result: events are re-enabled and the runtime is rebuilt — but only
+after the cleanup transaction runs and proves clean. Repair never releases the
+provider lease, and it refuses outright if this project cannot prove it owns the
+session, so run this from the copy that started the runtime.
 
 ---
 
@@ -289,15 +293,10 @@ reload, which is the configuration `#42` made permissible.
   <img alt="Artifacts" src="https://img.shields.io/badge/artifacts-no_stale_shapes-blue">
 </p>
 
-Before release, verify:
+Before release, verify teardown through the supported path:
 
 ```vb
-DP_Close
-M_Timer_Stop
-M_ContextMenu_Remove
-M_KeyboardShortcut_Remove
-M_GridIcon_PurgeAll
-Set gDP_Manager = Nothing
+DP_Stop
 ```
 
 Expected:
@@ -307,9 +306,18 @@ Expected:
 - no context menu duplicate remains
 - shortcut is removed or reset
 - no `DP_GridIcon` shapes remain in open workbooks
+- the provider lease is released, so `DP_Start` can acquire it again
 - manager can be restarted by `DP_Start`
 
----
+> [!WARNING]
+> Do not verify cleanup by calling the removal helpers individually and clearing
+> `gDP_Manager`. That bypasses ownership verification, leaves the provider lease
+> held for the rest of the Excel session, and skips the cleanup transaction
+> entirely — so it tests a teardown path the product does not use, and passes
+> while leaving the session in a state `DP_Stop` would have caught.
+>
+> See [[Workbook lifecycle|Workbook-Lifecycle]].
+
 ---
 
 ## 🎛️ Ribbon and demo-sheet tests
@@ -322,12 +330,25 @@ Expected:
 When RibbonX is included, test:
 
 1. Click **Show Picker** and confirm the picker opens or refreshes.
-2. Click **Repair Runtime** and confirm runtime repair completes and the success message appears.
-3. Click **Demo** while the demo sheet is hidden and confirm it becomes visible and active.
-4. Click **Demo** again while the demo sheet is visible and confirm it becomes `xlSheetVeryHidden`.
-5. Reopen the workbook and confirm the demo sheet starts very hidden.
-6. Close the workbook and confirm close cleanup does not raise errors.
-7. Confirm `Workbook_BeforeSave` does not hide the demo sheet when AutoSave is active.
+2. Click **Reset** and confirm runtime repair completes and the success message
+   appears. The shipped Ribbon labels this button `Reset`, not `Repair Runtime`.
+3. Click **Demo** on a workbook that has never shown it, and confirm the demo
+   sheet is **built, shown and activated** by that first click.
+4. Click **Demo** while the demo sheet is visible and confirm it becomes
+   `xlSheetVeryHidden`.
+5. Click **Demo** while the demo sheet is hidden and confirm it becomes visible
+   and active.
+6. Reopen the workbook and confirm the demo sheet starts very hidden.
+7. Close the workbook and confirm close cleanup does not raise errors.
+8. Confirm `Workbook_BeforeSave` does not hide the demo sheet when AutoSave is active.
+
+> [!NOTE]
+> Step 2 currently passes even when repair **refused**: `Ribbon_Reset` reports
+> success whenever `DP_RepairRuntime` returns without raising, and a refusal
+> returns without raising. To test it meaningfully, run it from a copy that owns
+> the provider lease, and treat a refusal notice followed by a success message as
+> a failure of the test, not of your setup
+> ([#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89)).
 
 ---
 
@@ -347,7 +368,7 @@ When borderless styling is enabled:
 5. Click navigation arrows and confirm they still navigate.
 6. Disable WinAPI styling and confirm the picker still works even if drag is unavailable.
 
-
+---
 
 ## ✅ Demo workbook checklist
 
@@ -365,4 +386,4 @@ A good demo workbook should include:
 - buttons for `DP_Start`, `DP_Show`, `DP_RepairRuntime`, `DP_Close`
 - explanation of settings
 - screenshots matching the README
-- clear cleanup button using `M_GridIcon_PurgeAll`
+- a cleanup button using `DP_Stop`, not the individual removal helpers
