@@ -127,7 +127,26 @@ Chk_                checkbox controls
 Cbo_                combobox controls
 ```
 
-Keep technical names stable unless there is a strong reason to break compatibility.
+Keep technical names stable unless there is a strong reason to break
+compatibility. See [[Home]] for which names are load-bearing and why.
+
+### Qualify library calls
+
+Built-in calls are written with their library prefix throughout the project:
+
+```vb
+VBA.CStr(Value)
+VBA.LenB(Text)
+Excel.Application.EnableEvents = True
+```
+
+This is deliberate. An unqualified `CStr` or `Application` resolves through the
+reference-priority order, so a host workbook or another add-in that exposes a
+member of the same name can silently take precedence. Qualifying removes the
+ambiguity and makes the intended library visible at the call site.
+
+`UBound` and `LBound` are the exception: they are compiler keywords rather than
+members of the `VBA` library, so `VBA.UBound` does not compile.
 
 ---
 
@@ -147,6 +166,20 @@ Recommended:
 - `cDatePickerManager` as `Instancing = Private` when used only internally
 - `cDatePickerLabelHook` as private/internal
 
+In practice the `Public` surface is wider than the supported API. Test seams,
+internal bridges and cross-module helpers are `Public` because Excel,
+`Application.Run` and the regression harness must resolve them — not because
+they are intended for host code. Several take arguments specifically to stay out
+of the macro dialog, which is a mitigation rather than a classification.
+
+Formally separating supported API from internal surface is
+[#25](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/25).
+
+`demo/M_DEMO_BUILDER.bas` already declares `Option Private Module`, which keeps
+its routines out of the macro dialog while leaving them callable from other
+modules in the project. It is currently the only file that does, and it is the
+model #25 would extend to the other internal surface.
+
 ---
 
 ## ✅ Style checklist
@@ -156,7 +189,8 @@ Recommended:
   <img alt="Review" src="https://img.shields.io/badge/Review-Before_commit-orange">
 </p>
 
-- ✅ `Option Explicit`
+- ✅ `Option Explicit` in every module
+- ✅ `Option Private Module` where the module is internal
 - ✅ Large structured headers
 - ✅ Section dividers inside long routines
 - ✅ Comments above executable lines
