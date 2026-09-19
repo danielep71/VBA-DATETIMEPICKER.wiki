@@ -1,10 +1,10 @@
 # 🚀 Getting Started
 
 <p align="left">
-  <img alt="Start" src="https://img.shields.io/badge/start-quick_start-217346">
-  <img alt="Workflow" src="https://img.shields.io/badge/workflow-import_start_show-blue">
-  <img alt="Shortcut" src="https://img.shields.io/badge/shortcut-Ctrl_%2B_Shift_%2B_D-orange">
-  <img alt="Audience" src="https://img.shields.io/badge/audience-Excel_VBA_developers-6f42c1">
+  <img alt="Start" src="https://img.shields.io/badge/Start-Quick_start-217346">
+  <img alt="Workflow" src="https://img.shields.io/badge/Workflow-Import_start_show-blue">
+  <img alt="Shortcut" src="https://img.shields.io/badge/Shortcut-Ctrl_%2B_Shift_%2B_D-orange">
+  <img alt="Audience" src="https://img.shields.io/badge/Audience-Excel_VBA_developers-6f42c1">
 </p>
 
 > **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
@@ -18,9 +18,9 @@ This page gives you the shortest safe path from imported source files to a worki
 ## 📌 What you need
 
 <p align="left">
-  <img alt="Requirements" src="https://img.shields.io/badge/requirements-Excel_VBA-217346">
-  <img alt="Forms" src="https://img.shields.io/badge/MSForms-required-blue">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows_recommended-orange">
+  <img alt="Requirements" src="https://img.shields.io/badge/Requirements-Excel_VBA-217346">
+  <img alt="Forms" src="https://img.shields.io/badge/MSForms-Required-blue">
+  <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows_recommended-orange">
 </p>
 
 The component is designed for Microsoft Excel VBA and uses MSForms controls. The core picker is VBA/MSForms-based. Optional visual styling, mouse positioning, and borderless drag movement use Windows API calls where available.
@@ -43,9 +43,9 @@ If your exported form references a `.frx` companion file, keep the `.frm` and `.
 ## 🧩 Basic runtime model
 
 <p align="left">
-  <img alt="Runtime" src="https://img.shields.io/badge/runtime-manager_plus_form-6f42c1">
-  <img alt="Mode" src="https://img.shields.io/badge/mode-modeless-blue">
-  <img alt="Events" src="https://img.shields.io/badge/events-Application_level-orange">
+  <img alt="Runtime" src="https://img.shields.io/badge/Runtime-Manager_plus_form-6f42c1">
+  <img alt="Mode" src="https://img.shields.io/badge/Mode-Modeless-blue">
+  <img alt="Events" src="https://img.shields.io/badge/Events-Application_level-orange">
 </p>
 
 The picker is not only a form. It works through a runtime chain:
@@ -73,8 +73,8 @@ The manager keeps the in-grid icon, context behavior, and open form synchronized
 ## 🛠️ Minimal startup
 
 <p align="left">
-  <img alt="Startup" src="https://img.shields.io/badge/startup-DP_Start-217346">
-  <img alt="Location" src="https://img.shields.io/badge/location-ThisWorkbook-blue">
+  <img alt="Startup" src="https://img.shields.io/badge/Startup-DP_Start-217346">
+  <img alt="Location" src="https://img.shields.io/badge/Location-ThisWorkbook-blue">
 </p>
 
 Add this to `ThisWorkbook`:
@@ -99,8 +99,8 @@ This starts the manager and synchronizes configured entry points such as right-c
 ## 🖱️ Open the picker manually
 
 <p align="left">
-  <img alt="Entry_Point" src="https://img.shields.io/badge/entry-DP_Show-217346">
-  <img alt="Callback" src="https://img.shields.io/badge/callback-DP_Click-blue">
+  <img alt="Entry_Point" src="https://img.shields.io/badge/Entry-DP_Show-217346">
+  <img alt="Callback" src="https://img.shields.io/badge/Callback-DP_Click-blue">
 </p>
 
 Use:
@@ -125,9 +125,9 @@ For Excel UI callbacks such as shapes, context menu entries, and shortcuts, use 
 ## 🧯 Repair the runtime after interrupted macros
 
 <p align="left">
-  <img alt="Repair" src="https://img.shields.io/badge/repair-DP_RepairRuntime-orange">
-  <img alt="Events" src="https://img.shields.io/badge/events-re_enabled-217346">
-  <img alt="Icons" src="https://img.shields.io/badge/icons-purged-blue">
+  <img alt="Repair" src="https://img.shields.io/badge/Repair-DP_RepairRuntime-orange">
+  <img alt="Events" src="https://img.shields.io/badge/Events-Re_enabled-217346">
+  <img alt="Icons" src="https://img.shields.io/badge/Icons-Purged-blue">
 </p>
 
 If Excel events were disabled by another macro, the in-grid icon may stop refreshing. Run:
@@ -143,8 +143,8 @@ This is designed for interactive repair, startup, testing, and demo scenarios. I
 ## ✅ First validation checklist
 
 <p align="left">
-  <img alt="Checklist" src="https://img.shields.io/badge/checklist-first_run-brightgreen">
-  <img alt="Scope" src="https://img.shields.io/badge/scope-smoke_test-blue">
+  <img alt="Checklist" src="https://img.shields.io/badge/Checklist-First_run-brightgreen">
+  <img alt="Scope" src="https://img.shields.io/badge/Scope-Smoke_test-blue">
 </p>
 
 After import and startup:
