@@ -1,9 +1,9 @@
 # 🧩 Public API
 
 <p align="left">
-  <img alt="API" src="https://img.shields.io/badge/api-public_macros-217346">
-  <img alt="Scope" src="https://img.shields.io/badge/scope-module_level-blue">
-  <img alt="Module" src="https://img.shields.io/badge/module-M_DatePicker-6f42c1">
+  <img alt="API" src="https://img.shields.io/badge/Api-Public_macros-217346">
+  <img alt="Scope" src="https://img.shields.io/badge/Scope-Module_level-blue">
+  <img alt="Module" src="https://img.shields.io/badge/Module-M_DatePicker-6f42c1">
 </p>
 
 > **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
@@ -17,8 +17,8 @@ This page summarizes the public routines most users and integrators should call.
 ## 🚀 Startup and repair
 
 <p align="left">
-  <img alt="Category" src="https://img.shields.io/badge/category-startup-217346">
-  <img alt="Events" src="https://img.shields.io/badge/events-manager_hook-blue">
+  <img alt="Category" src="https://img.shields.io/badge/Category-Startup-217346">
+  <img alt="Events" src="https://img.shields.io/badge/Events-Manager_hook-blue">
 </p>
 
 ### `DP_Start`
@@ -142,13 +142,13 @@ Pair with `DP_Hide` to keep the form warm between uses instead of fully closing 
 ## 🖱️ Opening and closing
 
 <p align="left">
-  <img alt="Category" src="https://img.shields.io/badge/category-open_close-217346">
-  <img alt="Form" src="https://img.shields.io/badge/form-modeless-blue">
+  <img alt="Category" src="https://img.shields.io/badge/Category-Open_close-217346">
+  <img alt="Form" src="https://img.shields.io/badge/Form-Modeless-blue">
 </p>
 
 ### `DP_Show`
 
-Shows `UF_DatePicker` modelessly using `ActiveCell` as the initial context. If the active cell contains a valid date, the picker opens on that date. Otherwise it opens on today.
+Shows `UF_DatePicker` modelessly using `ActiveCell` as the initial context. If the active cell contains a valid date, the picker opens on that date. Otherwise, it opens on today.
 
 ### `DP_Click`
 
@@ -180,9 +180,9 @@ Hides the DatePicker form instead of unloading it, keeping it loaded and **avail
 ## 📅 Write-back actions
 
 <p align="left">
-  <img alt="Category" src="https://img.shields.io/badge/category-write_back-217346">
-  <img alt="Date" src="https://img.shields.io/badge/date-today-blue">
-  <img alt="DateTime" src="https://img.shields.io/badge/datetime-now-orange">
+  <img alt="Category" src="https://img.shields.io/badge/Category-Write_back-217346">
+  <img alt="Date" src="https://img.shields.io/badge/Date-Today-blue">
+  <img alt="DateTime" src="https://img.shields.io/badge/Datetime-Now-orange">
 </p>
 
 ### `DP_Today`
@@ -246,8 +246,8 @@ before.
 ## 📊 `DP_WriteResult`
 
 <p align="left">
-  <img alt="Category" src="https://img.shields.io/badge/category-write_result-217346">
-  <img alt="Kind" src="https://img.shields.io/badge/kind-Public_Type-blue">
+  <img alt="Category" src="https://img.shields.io/badge/Category-Write_result-217346">
+  <img alt="Kind" src="https://img.shields.io/badge/Kind-Public_Type-blue">
 </p>
 
 Returned by `M_WriteBack_Apply` and `DP_FillTableColumn`.
@@ -356,8 +356,8 @@ for interactive callers, and `M_WriteBack_DescribeShortfall` names the step.
 ## 🧾 Formula protection
 
 <p align="left">
-  <img alt="Category" src="https://img.shields.io/badge/category-write_policy-6f42c1">
-  <img alt="Default" src="https://img.shields.io/badge/default-formulas_preserved-217346">
+  <img alt="Category" src="https://img.shields.io/badge/Category-Write_policy-6f42c1">
+  <img alt="Default" src="https://img.shields.io/badge/Default-Formulas_preserved-217346">
 </p>
 
 Formula cells are preserved by default:
@@ -381,8 +381,8 @@ default UI path enables it.
 ## ⚙️ Settings setters
 
 <p align="left">
-  <img alt="Category" src="https://img.shields.io/badge/category-settings_setters-6f42c1">
-  <img alt="Persistence" src="https://img.shields.io/badge/persistence-registry_backed-217346">
+  <img alt="Category" src="https://img.shields.io/badge/Category-Settings_setters-6f42c1">
+  <img alt="Persistence" src="https://img.shields.io/badge/Persistence-Registry_backed-217346">
 </p>
 
 ### Persistence scope
@@ -426,8 +426,8 @@ Setters generally update in-memory settings and persist through `M_Settings_Save
 ## 🔎 Settings getters
 
 <p align="left">
-  <img alt="Category" src="https://img.shields.io/badge/category-settings_getters-6f42c1">
-  <img alt="Diagnostics" src="https://img.shields.io/badge/diagnostics-useful-blue">
+  <img alt="Category" src="https://img.shields.io/badge/Category-Settings_getters-6f42c1">
+  <img alt="Diagnostics" src="https://img.shields.io/badge/Diagnostics-Useful-blue">
 </p>
 
 Common getters:
@@ -453,8 +453,8 @@ M_Settings_GetHolidayCallback()
 ## 🧹 Cleanup and integration helpers
 
 <p align="left">
-  <img alt="Category" src="https://img.shields.io/badge/category-cleanup-orange">
-  <img alt="Artifacts" src="https://img.shields.io/badge/artifacts-context_menu_shortcut_icon_timer-blue">
+  <img alt="Category" src="https://img.shields.io/badge/Category-Cleanup-orange">
+  <img alt="Artifacts" src="https://img.shields.io/badge/Artifacts-Context_menu_shortcut_icon_timer-blue">
 </p>
 
 Useful public cleanup helpers:
@@ -512,8 +512,8 @@ Save / print / close / teardown  → M_GridIcon_PurgeAll
 ## 🧯 Recommended macro toolbar
 
 <p align="left">
-  <img alt="Recommendation" src="https://img.shields.io/badge/recommendation-developer_macros-brightgreen">
-  <img alt="Demo" src="https://img.shields.io/badge/demo-useful-blue">
+  <img alt="Recommendation" src="https://img.shields.io/badge/Recommendation-Developer_macros-brightgreen">
+  <img alt="Demo" src="https://img.shields.io/badge/Demo-Useful-blue">
 </p>
 
 For demo or development workbooks, expose these macros on a small admin sheet:
@@ -536,8 +536,8 @@ This makes it easy to recover from interrupted tests and validate lifecycle beha
 ## 🎛️ Ribbon callbacks
 
 <p align="left">
-  <img alt="Ribbon" src="https://img.shields.io/badge/category-Ribbon_callbacks-217346">
-  <img alt="Location" src="https://img.shields.io/badge/location-standard_module-blue">
+  <img alt="Ribbon" src="https://img.shields.io/badge/Category-Ribbon_callbacks-217346">
+  <img alt="Location" src="https://img.shields.io/badge/Location-Standard_module-blue">
 </p>
 
 RibbonX `onAction` callbacks must be public procedures in a standard VBA module.
@@ -555,8 +555,8 @@ Callbacks should remain thin and should not duplicate DatePicker business logic.
 ## 📘 Demo sheet helpers
 
 <p align="left">
-  <img alt="Demo" src="https://img.shields.io/badge/category-demo_sheet-217346">
-  <img alt="Visibility" src="https://img.shields.io/badge/visibility-xlSheetVeryHidden-orange">
+  <img alt="Demo" src="https://img.shields.io/badge/Category-Demo_sheet-217346">
+  <img alt="Visibility" src="https://img.shields.io/badge/Visibility-xlSheetVeryHidden-orange">
 </p>
 
 | Procedure | Purpose |
@@ -579,7 +579,7 @@ Workbook_BeforeSave  → do not hide demo sheet when AutoSave is used
 ## 🪟 Borderless drag helper
 
 <p align="left">
-  <img alt="Drag" src="https://img.shields.io/badge/category-borderless_drag-217346">
+  <img alt="Drag" src="https://img.shields.io/badge/Category-Borderless_drag-217346">
   <img alt="WinAPI" src="https://img.shields.io/badge/WinAPI-ReleaseCapture_SendMessage-blue">
 </p>
 
