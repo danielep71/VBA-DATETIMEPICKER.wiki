@@ -20,6 +20,13 @@
   <img alt="Controls" src="https://img.shields.io/badge/controls-runtime_MSForms-orange">
 </p>
 
+> [!NOTE]
+> The form caption is `DP_FORM_CAPTION`, a `Private Const` in the form itself,
+> currently `DATETIME PICKER`. The component uses three different spellings of
+> its own name — that caption, `DateTime Picker` on the Ribbon tab, and
+> `Date / Time Picker` in message boxes. Aligning them is
+> [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88).
+
 The form is composed of:
 
 ```text
@@ -132,9 +139,10 @@ mHoveredSettingsPanelLabelName
 
 The hook class routes MouseMove events into the form. The form resets active hover state when the pointer moves over another surface or the form background.
 
-Dead-code mouse-leave lifecycle should not be used. `NotifyMouseLeft` should be removed if present.
+MSForms raises no MouseLeave event, so there is no leave notification to react
+to. `NotifyMouseLeft` was removed and no equivalent should be reintroduced:
+hover is reset when the pointer arrives somewhere else, not when it departs.
 
----
 ---
 
 ## 🪟 Borderless drag surface
@@ -170,7 +178,7 @@ M_Window_BeginUserFormDrag
 
 This keeps movement behavior separate from calendar logic and avoids accidental drags on active controls.
 
-
+---
 
 ## ⚙️ Settings panel
 
@@ -223,7 +231,7 @@ Esc               hide overlay or close picker
   <img alt="Quality" src="https://img.shields.io/badge/quality-runtime_safe-blue">
 </p>
 
-- ✅ form caption uses `Date / Time Picker`
+- ✅ form caption comes from the `DP_FORM_CAPTION` constant
 - ✅ runtime controls are created through ensure helpers
 - ✅ labels receive clean `StdFont` objects to avoid stale font states
 - ✅ hover reset is centralized in the form
