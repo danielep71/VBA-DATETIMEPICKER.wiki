@@ -44,31 +44,55 @@ The callbacks should stay thin. They should not duplicate calendar logic, write-
   <img alt="Office" src="https://img.shields.io/badge/schema-2009%2F07-blue">
 </p>
 
+This is what the project actually ships in `src/ribbon/customUI14.xml`:
+
 ```xml
 <customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
   <ribbon>
     <tabs>
-      <tab id="tabDatePicker" label="Date / Time Picker">
-        <group id="grpDatePicker" label="Date / Time Picker">
-          <button id="btnShowDatePicker"
-                  label="Show Picker"
-                  imageMso="CalendarInsert"
-                  size="large"
-                  onAction="Ribbon_ShowPicker" />
-          <button id="btnRepairDatePicker"
-                  label="Repair Runtime"
-                  imageMso="Refresh"
-                  onAction="Ribbon_Reset" />
-          <button id="btnDatePickerDemo"
-                  label="Demo"
-                  imageMso="TableInsert"
-                  onAction="Ribbon_Demo" />
+      <tab idMso="TabHome">
+        <group id="grpDateTimePicker"
+               label="DateTime Picker">
+          <splitButton id="spbDateTimePicker" size="large">
+            <button id="btnShowPicker"
+                    label="Show Picker"
+                    image="DP_GridIcon_64"
+                    onAction="Ribbon_ShowPicker"/>
+
+            <menu id="mnuDateTimePicker"
+                  itemSize="large">
+              <button id="BtnMenu_Reset"
+                      label="Reset"
+                      image="reset"
+                      onAction="Ribbon_Reset"/>
+
+              <button id="BtnMenu_Demo"
+                      label="Demo"
+                      image="demo"
+                      onAction="Ribbon_Demo"/>
+
+            </menu>
+          </splitButton>
         </group>
       </tab>
     </tabs>
   </ribbon>
 </customUI>
 ```
+
+Three things about it are deliberate and easy to get wrong when adapting it:
+
+- It attaches to the **Home** tab through `idMso="TabHome"` rather than creating
+  a tab of its own, so the picker sits beside the commands a user is already in.
+- `Show Picker` is the primary action of a `splitButton`, with `Reset` and `Demo`
+  in its menu. Those two are maintenance and demonstration actions and are
+  deliberately one click further away.
+- The images are custom package resources (`DP_GridIcon_64`, `reset`, `demo`),
+  not `imageMso` built-ins. A copy of this XML into a workbook without those
+  resources will not render the icons.
+
+If you are building your own layout, only the `onAction` names are fixed.
+Everything else — tab, group, labels, images, structure — is yours to choose.
 
 ---
 
@@ -107,7 +131,23 @@ appeared to do nothing.
 decision, so a demo sheet hidden either way is shown by the next click. Host
 resolution is unchanged.
 
-The reset success message is useful because repair can complete without an obvious visible change.
+The reset success message is useful because repair can complete without an
+obvious visible change.
+
+> [!WARNING]
+> `Ribbon_Reset` reports success whenever `DP_RepairRuntime` returns without
+> raising — and repair **returns without raising when it refuses**. A copy that
+> does not own the provider lease therefore produces a refusal notice followed by
+> "runtime repair completed successfully", which is contradictory and misleading:
+>
+> ```text
+> DP_RepairRuntime | Refused | Another DatePicker provider owns this Excel
+> session, or ownership could not be verified
+> Date / Time Picker runtime repair completed successfully.
+> ```
+>
+> A callback that reports an outcome should read the outcome rather than assume
+> it from the absence of an error.
 
 ---
 
@@ -152,6 +192,6 @@ End Sub
 - ✅ RibbonX `onAction` names match VBA procedure names exactly
 - ✅ `Ribbon_ShowPicker` delegates to `DP_Show`
 - ✅ `Ribbon_Reset` delegates to `DP_RepairRuntime`
-- ✅ `Ribbon_Reset` shows a success message after successful repair
+- ✅ `Ribbon_Reset` reports the repair outcome to the user
 - ✅ `Ribbon_Demo` toggles the demo worksheet
 - ✅ demo sheet is not hidden on save when AutoSave is used
