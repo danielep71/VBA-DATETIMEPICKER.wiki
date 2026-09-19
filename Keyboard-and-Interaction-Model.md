@@ -26,7 +26,13 @@ The default global keyboard shortcut is:
 Ctrl + Shift + D
 ```
 
-It should route to the same open path used by Ribbon, context menu, and grid icon actions.
+It is registered through `Application.OnKey` using the key string
+`DP_KEYBOARD_SHORTCUT_KEY`, currently `"^+d"`, and bound to a workbook-qualified
+`DP_OpenForActiveCell` — the same ActiveCell-based open path the Ribbon, context
+menu and grid icon reach.
+
+The qualification matters: the bound name includes the host workbook, so renaming
+or moving the host invalidates the registration until it is re-registered.
 
 ---
 
@@ -44,8 +50,8 @@ Left / Right       previous / next day
 Up / Down          previous / next week
 PageUp             previous month
 PageDown           next month
-Ctrl + PageUp      previous year
-Ctrl + PageDown    next year
+Ctrl + PageUp      back twelve months
+Ctrl + PageDown    forward twelve months
 Home               first day of displayed month
 End                last day of displayed month
 Enter / Space      select keyboard-highlighted date
@@ -69,7 +75,18 @@ Picker panel visible    → Esc hides picker panel
 No overlay visible      → Esc closes DatePicker
 ```
 
-This avoids accidentally closing the picker when the user only intended to dismiss an overlay.
+This avoids accidentally closing the picker when the user only intended to
+dismiss an overlay.
+
+> [!NOTE]
+> While an overlay is visible, **Esc is the only key the form handles**. Arrows,
+> PageUp/PageDown, Home/End, Enter, Space and the letter shortcuts are all
+> ignored until the overlay is dismissed. That is deliberate — an overlay owns
+> the interaction while it is open — but it means keyboard navigation appears to
+> stop responding rather than doing something unexpected.
+>
+> The settings panel is checked before the picker panel, so if both were somehow
+> visible, Esc would dismiss the settings panel first.
 
 ---
 
@@ -109,6 +126,10 @@ larger back label     larger hover/click target
 
 Clicking either label routes to the same day-cell action.
 
+MSForms raises no MouseLeave event, so hover is not cleared on departure. The
+form resets hover state when the pointer **arrives** somewhere else, including
+the form background — see [[UserForm UI layer|UserForm-UI-Layer]].
+
 ---
 
 ## ✅ Interaction checklist
@@ -121,6 +142,6 @@ Clicking either label routes to the same day-cell action.
 - ✅ keyboard shortcuts work without forcing modal workflow
 - ✅ overlay panels handle Esc before the full form closes
 - ✅ day cells are large enough for practical mouse use
-- ✅ hover state resets when the pointer leaves active surfaces
+- ✅ hover state resets when the pointer arrives on another surface
 - ✅ Today and Now are accessible by both mouse and keyboard
 - ✅ global shortcut is bound only when explicitly enabled, never as a fallback
