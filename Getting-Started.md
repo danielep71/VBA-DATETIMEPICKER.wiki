@@ -11,7 +11,7 @@
 
 This page gives you the shortest safe path from imported source files to a working Date / Time Picker in Excel.
 
-> 💡 **Just want to use the picker, not develop with it?** You don't need the steps below. Install the prebuilt add-in instead — download `DATETIMEPICKER.xlam` from the [latest release](https://github.com/danielep71/vba-datetimepicker/releases/latest) and enable it (see the **Installing the prebuilt add-in** section of [Installation and Import](Installation-and-Import)). The rest of this page is for embedding the picker into your own VBA project.
+> 💡 **Just want to use the picker, not develop with it?** You don't need the steps below. Install the prebuilt add-in instead — download the `.xlam` asset from the [latest release](https://github.com/danielep71/VBA-DATETIMEPICKER/releases/latest), verify its SHA-256 against the value published there, and enable it (see the **Installing the prebuilt add-in** section of [Installation and Import](Installation-and-Import)). The asset name carries the version, for example `DATETIMEPICKER.v1.2.1.xlam`, so take the exact filename from the Release page. The rest of this page is for embedding the picker into your own VBA project.
 
 ---
 
@@ -25,7 +25,7 @@ This page gives you the shortest safe path from imported source files to a worki
 
 The component is designed for Microsoft Excel VBA and uses MSForms controls. The core picker is VBA/MSForms-based. Optional visual styling, mouse positioning, and borderless drag movement use Windows API calls where available.
 
-Minimum source files:
+Source files required to compile:
 
 ```text
 src/modules/M_DatePicker.bas
@@ -33,8 +33,20 @@ src/classes/cDatePickerManager.cls
 src/classes/cDatePickerLabelHook.cls
 src/forms/UF_DatePicker.frm
 src/forms/UF_DatePicker.frx    # include if your exported form created one
+demo/M_DP_DEMO.bas
+demo/M_DEMO_BUILDER.bas
 src/ribbon/customUI14.xml       # optional RibbonX layout
 ```
+
+> [!IMPORTANT]
+> The two `demo/` modules are not optional. `M_DatePicker` exposes the Ribbon
+> demo command, which calls `DP_Demo_EnsureDemoSheet` in `M_DP_DEMO.bas`, which
+> in turn calls `M_DEMO_BUILDER.bas`. Omitting them leaves an unresolved
+> reference at **Debug → Compile VBAProject**.
+>
+> Production source depending on demonstration source is recorded as current
+> fact rather than intended architecture; removing that dependency is
+> [#86](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/86).
 
 If your exported form references a `.frx` companion file, keep the `.frm` and `.frx` together. GitHub source control should preserve both.
 
@@ -84,15 +96,29 @@ Option Explicit
 
 Private Sub Workbook_Open()
 
-    On Error Resume Next
+    On Error GoTo StartFailed
     DP_Start
+    Exit Sub
+
+StartFailed:
+    Debug.Print "DP_Start failed | " & VBA.CStr(Err.Number) & " | " & Err.Description
     Err.Clear
-    On Error GoTo 0
 
 End Sub
 ```
 
 This starts the manager and synchronizes configured entry points such as right-click menu, keyboard shortcut, and in-grid icon behavior. If RibbonX is included, Ribbon buttons can call the public Ribbon callbacks in the standard module.
+
+> [!NOTE]
+> Do not wrap `DP_Start` in a bare `On Error Resume Next`. A failed start raises
+> with the original error and the step that produced it, and rolls back what it
+> had already registered. Suppressing that discards the only explanation you
+> will get for a picker that never appeared.
+>
+> A second copy in the same Excel session is **not** a failure: `DP_Start`
+> detects that another provider owns the session, reports it and exits without
+> touching the shortcut, the menu or the icons. The workbook simply has no
+> picker. See [Workbook Lifecycle](Workbook-Lifecycle).
 
 ---
 
@@ -136,7 +162,15 @@ If Excel events were disabled by another macro, the in-grid icon may stop refres
 DP_RepairRuntime
 ```
 
-This is designed for interactive repair, startup, testing, and demo scenarios. It re-enables Excel events, purges stale grid icons, recreates the manager, and refreshes the current ActiveCell context.
+This is designed for interactive repair, startup, testing, and demo scenarios.
+
+Repair runs the same cleanup transaction as shutdown — every step attempted even
+after an earlier one fails, each outcome recorded — and rebuilds the runtime only
+if that cleanup proved clean. It never releases the provider lease, because
+repair means the same provider continues to own the session. It also forces
+`Application.EnableEvents` back to `True` deliberately, which is the one
+documented exception to preserving the caller's event state: a caller that left
+events off is the usual reason repair is needed.
 
 ---
 
