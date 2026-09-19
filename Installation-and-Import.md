@@ -17,8 +17,8 @@ This page explains how to import the Date / Time Picker into an Excel VBA projec
 ## 🗂️ Recommended repository structure
 
 <p align="left">
-  <img alt="Structure" src="https://img.shields.io/badge/Structure-source_only-217346">
-  <img alt="Source_Control" src="https://img.shields.io/badge/Source_control-GitHub_ready-blue">
+  <img alt="Structure" src="https://img.shields.io/badge/Structure-Source_only-217346">
+  <img alt="Source_Control" src="https://img.shields.io/badge/Source_Control-GitHub_ready-blue">
 </p>
 
 Recommended layout:
@@ -138,8 +138,8 @@ The `.xlam` is a binary build artifact and is **not tracked in source control** 
 ## 🔐 Only one copy per Excel session
 
 <p align="left">
-  <img alt="Rule" src="https://img.shields.io/badge/rule-one_provider-217346">
-  <img alt="Second copy" src="https://img.shields.io/badge/second_copy-refused-orange">
+  <img alt="Rule" src="https://img.shields.io/badge/Rule-One_provider-217346">
+  <img alt="Second copy" src="https://img.shields.io/badge/Second_copy-Refused-orange">
 </p>
 
 Do not run the add-in and an embedded copy at the same time, and do not open two
