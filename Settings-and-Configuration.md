@@ -255,13 +255,35 @@ Close after selection   True
 Show right-click menu   True
 Show in-grid icon       True
 Keyboard shortcut       True
+Holiday callback        none
 ```
 
-Run this after import or if settings become inconsistent:
+`ClockMode`, `SizeMode` and `UseWinAPI` fall back to the module's own defaults in
+the same way. `UseWinAPI` is additionally normalized against what the platform
+can actually do, so a stored `True` on a host without the required API resolves
+to disabled rather than failing at use.
+
+To re-read persisted settings into module state:
 
 ```vb
-DP_RepairRuntime
+M_Settings_Load
 ```
+
+> [!IMPORTANT]
+> `DP_RepairRuntime` does **not** repair settings. It rebuilds the runtime —
+> manager, menu, shortcut, icons — and touches persisted values only insofar as
+> `M_Settings_EnsureLoaded` loads them if nothing has yet.
+>
+> It is also the wrong call immediately after an import: a module re-import
+> destroys the token proving provider ownership while the lease survives in the
+> Excel process, and `DP_RepairRuntime` refuses a caller that cannot prove
+> ownership. That case needs `DP_ForceReleaseProviderLease` followed by
+> `DP_Start`, or an Excel restart.
+>
+> There is no routine that resets persisted settings to defaults. Defaults apply
+> only where a stored value is missing or unparseable. To start clean, delete the
+> registry key for the effective application name, or configure a new namespace —
+> a new namespace starts from defaults by design.
 
 ---
 
@@ -336,7 +358,7 @@ Recommended demo visibility policy:
 
 ```text
 Workbook_Open        → hide demo sheet very hidden
-Ribbon_Demo          → toggle demo sheet visible / very hidden
+Ribbon_Demo          → build on first use, then toggle
 Workbook_BeforeClose → hide demo sheet very hidden
 Workbook_BeforeSave  → do not hide demo sheet when AutoSave is used
 ```
