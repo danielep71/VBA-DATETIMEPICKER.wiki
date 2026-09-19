@@ -36,6 +36,18 @@ It should not contain date selection logic, form layout logic, settings persiste
   <img alt="Handler" src="https://img.shields.io/badge/handler-configurable-blue">
 </p>
 
+The full signature is:
+
+```vb
+Public Sub Initialize( _
+    ByVal OwnerForm As Object, _
+    ByVal TargetLabel As MSForms.Label, _
+    Optional ByVal ActionName As String = vbNullString, _
+    Optional ByVal HoverMode As String = "NONE", _
+    Optional ByVal ClickHandlerName As String = "UF_PickerPanel_HandleAction", _
+    Optional ByVal DragEnabled As Boolean = False)
+```
+
 A typical hook initialization looks like:
 
 ```vb
@@ -87,7 +99,6 @@ SETTINGS  → UF_SettingsPanel_HoverApply
 Hover routing is best-effort and suppresses errors because MouseMove is high-frequency.
 
 ---
----
 
 ## 🪟 Optional MouseDown drag routing
 
@@ -123,7 +134,7 @@ mOwnerForm is available
 
 The actual movement belongs in `M_Window_BeginUserFormDrag`, not in the hook class.
 
-
+---
 
 ## 🧹 Collection ownership
 
@@ -146,26 +157,24 @@ If the hook objects are not stored, they are destroyed and events stop firing.
 
 ---
 
-## 🚫 Removed dead-code lifecycle
+## 🚫 Why there is no MouseLeave lifecycle
 
 <p align="left">
-  <img alt="Dead_Code" src="https://img.shields.io/badge/dead_code-NotifyMouseLeft_removed-orange">
   <img alt="Hover_Reset" src="https://img.shields.io/badge/hover_reset-form_owned-217346">
+  <img alt="MSForms" src="https://img.shields.io/badge/MSForms-no_MouseLeave-orange">
 </p>
 
-Do not use a per-hook simulated MouseLeave lifecycle for this version. The form already owns hover reset through central trackers and `UserForm_MouseMove`.
+MSForms raises no MouseLeave event, so a hook cannot be told when the pointer
+departs. Simulating one per hook would mean every label tracking its own hovered
+state and guessing when it ended.
 
-Remove these if present:
+Hover reset is owned by the form instead, through the central trackers and
+`UserForm_MouseMove`: state is cleared when the pointer **arrives** somewhere
+else, which is an event that actually exists.
 
-```text
-NotifyMouseLeft
-LeaveHandlerName
-mLeaveHandlerName
-mIsHovered
-DP_ERR_LEAVE_*
-```
-
-This keeps the hook class focused and avoids a parallel hover lifecycle.
+A per-hook simulated lifecycle was tried and removed. Do not reintroduce one —
+it produces a parallel hover model that disagrees with the form's whenever the
+two are updated in different orders.
 
 ---
 
