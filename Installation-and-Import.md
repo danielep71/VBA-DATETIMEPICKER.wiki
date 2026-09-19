@@ -126,10 +126,22 @@ Then select each exported source file.
 
 For end users who want the picker available across Excel without importing the source, install the packaged add-in instead:
 
-1. Download `DATETIMEPICKER.xlam` from the [latest release](https://github.com/danielep71/vba-datetimepicker/releases/latest).
-2. Right-click the file → **Properties** → tick **Unblock** → **OK** (clears the downloaded-from-internet block that otherwise prevents macros from running).
-3. In Excel: **File → Options → Add-ins → Manage: Excel Add-ins → Go… → Browse…**, select the `.xlam`, and tick it in the list.
-4. The picker is then available through its Ribbon button, right-click entry, and `Ctrl + Shift + D` in every workbook.
+1. Download the `.xlam` asset from the [latest release](https://github.com/danielep71/VBA-DATETIMEPICKER/releases/latest). The filename carries the version, for example `DATETIMEPICKER.v1.2.1.xlam`, so take the exact name from the Release page rather than assuming it.
+2. Verify its SHA-256 against the value published on that release **before** enabling macros:
+
+   ~~~text
+   certutil -hashfile "<asset filename>" SHA256
+   ~~~
+
+   Stop if it does not match. A mismatch means the file is not the published artifact, whatever it is called.
+3. Right-click the file → **Properties** → tick **Unblock** → **OK** (clears the downloaded-from-internet block that otherwise prevents macros from running).
+4. In Excel: **File → Options → Add-ins → Manage: Excel Add-ins → Go… → Browse…**, select the `.xlam`, and tick it in the list.
+5. Close and reopen Excel so the add-in loads in a clean session.
+6. The picker is then available through its Ribbon button, right-click entry, and `Ctrl + Shift + D` in every workbook.
+
+To remove it, clear the checkbox in the same dialog **and** delete the file.
+Clearing the checkbox alone leaves it registered for re-enabling; deleting the
+file alone leaves Excel reporting a missing add-in at every start.
 
 The `.xlam` is a binary build artifact and is **not tracked in source control** — it is published only as a release asset. To embed the picker inside a workbook you redistribute, use the source-import path above so the code travels with your file.
 
@@ -158,18 +170,20 @@ registers nothing. A refused copy also cannot tear the owner down — `DP_Stop` 
 The lease lives for the Excel process. Closing the owning workbook releases it;
 so does closing Excel.
 
-### The lease only protects v1.2.0 against v1.2.0
+### The lease only protects participating copies
 
 A copy from before `v1.2.0` has no lease code. It registers unconditionally and
 never checks whether another copy owns the session:
 
 ```text
-v1.2.0 + v1.2.0      second copy refused, owner protected
-v1.2.0 + older copy  no protection in either direction
+two lease-participating copies    second copy refused, owner protected
+participating + pre-v1.2.0 copy   no protection in either direction
 ```
 
-A released build cannot be given a check it never had. If you run more than one
-copy, make sure both are `v1.2.0` or later.
+`v1.2.0` is the protocol boundary: the lease did not exist before it, so any copy
+from that release onward participates and anything older does not. A released
+build cannot be given a check it never had. If you run more than one copy, make
+sure every one of them is `v1.2.0` or later.
 
 ### Recovering a stranded lease
 
@@ -271,6 +285,9 @@ Compilation should catch:
 - unresolved enums or constants
 - broken form/code-behind imports
 
+An unresolved `DP_Demo_EnsureDemoSheet` here means the `demo/` modules were not
+imported. They are required to compile — see the import order above.
+
 ---
 
 ## 🧷 References
@@ -307,7 +324,16 @@ After importing or replacing source files:
 DP_RepairRuntime
 ```
 
-This is a useful first-run command because it resets the manager, re-enables events, purges stale grid icons, and refreshes the current worksheet context.
+This is a useful first-run command. Repair runs the same cleanup transaction as
+shutdown — every step attempted even after an earlier one fails, each outcome
+recorded — and rebuilds the runtime only if that cleanup proved clean. It never
+releases the provider lease, and it forces `Application.EnableEvents` back to
+`True` deliberately.
+
+> [!NOTE]
+> Re-importing a module destroys the VBA-side token that proves lease ownership
+> while the lease itself survives in the Excel process, so `DP_RepairRuntime`
+> may refuse after an import. See **Recovering a stranded lease** above.
 
 ---
 
