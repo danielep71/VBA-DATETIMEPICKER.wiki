@@ -34,7 +34,14 @@ flowchart TD
     C --> K[WinAPI Helpers]
     C --> L[Ribbon Callbacks]
     K --> M[Borderless Drag Helper]
+    L --> N[M_DP_DEMO]
+    N --> O[M_DEMO_BUILDER]
 ```
+
+The edge from the Ribbon callbacks into `M_DP_DEMO` is a dependency of the
+current source, not of the intended design: `Ribbon_Demo` calls
+`DP_Demo_EnsureDemoSheet`, so `src/` does not compile without `demo/`. Removing
+that edge is [#86](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/86).
 
 ---
 
@@ -68,12 +75,21 @@ Owns Excel event orchestration:
 
 - `SheetSelectionChange`
 - `SheetChange`
+- `SheetActivate`
+- `WorkbookActivate`
+- `WorkbookDeactivate`
 - `WorkbookBeforeSave`
 - `WorkbookBeforePrint`
 - `WorkbookBeforeClose`
-- workbook/window/sheet activation changes
+- `WindowActivate`
+- `WindowDeactivate`
+- `WindowResize`
+- `NewWorkbook`
 - reentrancy guards
 - high-frequency UI refresh policy
+
+All of these are handled through a single `WithEvents Excel.Application`
+reference, which is why exactly one manager can be hooked at a time.
 
 ### `UF_DatePicker.frm`
 
@@ -273,3 +289,18 @@ This is a deliberate trade-off: it accepts higher maintenance effort inside the 
 (navigation, refactoring) in exchange for the lowest possible import friction for users who
 cannot install an add-in. The in-file banner doc-blocks and section dividers exist partly to
 offset that maintenance cost.
+
+> [!IMPORTANT]
+> The current source does not achieve that goal. `M_DatePicker` reaches
+> `DP_Demo_EnsureDemoSheet` in `demo/M_DP_DEMO.bas`, which calls
+> `demo/M_DEMO_BUILDER.bas`, so an embedder must import **three** modules plus
+> the two classes and the form — and importing only the `src/` files produces an
+> unresolved reference at compile time.
+>
+> That is exactly the partial-import failure this rationale exists to prevent,
+> reintroduced through a dependency in the opposite direction. It predates
+> `v1.2.0` and is recorded here as current fact rather than intended
+> architecture; removing it is
+> [#86](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/86), under the
+> module-boundary work in
+> [#24](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/24).
