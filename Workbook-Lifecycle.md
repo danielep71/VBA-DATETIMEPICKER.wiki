@@ -1,9 +1,9 @@
 # 🔁 Workbook Lifecycle
 
 <p align="left">
-  <img alt="Lifecycle" src="https://img.shields.io/badge/lifecycle-open_save_print_close-217346">
-  <img alt="Manager" src="https://img.shields.io/badge/manager-Application_events-6f42c1">
-  <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-hard_boundaries-orange">
+  <img alt="Lifecycle" src="https://img.shields.io/badge/Lifecycle-Open_save_print_close-217346">
+  <img alt="Manager" src="https://img.shields.io/badge/Manager-Application_events-6f42c1">
+  <img alt="Cleanup" src="https://img.shields.io/badge/Cleanup-Hard_boundaries-orange">
 </p>
 
 > **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
@@ -15,9 +15,9 @@ The workbook lifecycle should be thin. Let the manager own high-frequency Excel 
 ## 🧭 Lifecycle policy
 
 <p align="left">
-  <img alt="Policy" src="https://img.shields.io/badge/policy-thin_events-217346">
-  <img alt="Avoid" src="https://img.shields.io/badge/avoid-duplicate_selection_logic-red">
-  <img alt="Safety" src="https://img.shields.io/badge/safety-best_effort_cleanup-blue">
+  <img alt="Policy" src="https://img.shields.io/badge/Policy-Thin_events-217346">
+  <img alt="Avoid" src="https://img.shields.io/badge/Avoid-Duplicate_selection_logic-red">
+  <img alt="Safety" src="https://img.shields.io/badge/Safety-Best_effort_cleanup-blue">
 </p>
 
 Use this rule:
@@ -36,8 +36,8 @@ Do **not** add workbook-level `SelectionChange` logic for the DatePicker. The ma
 ## 🚀 Workbook_Open
 
 <p align="left">
-  <img alt="Event" src="https://img.shields.io/badge/event-Workbook_Open-217346">
-  <img alt="Action" src="https://img.shields.io/badge/action-DP_Start-blue">
+  <img alt="Event" src="https://img.shields.io/badge/Event-Workbook_Open-217346">
+  <img alt="Action" src="https://img.shields.io/badge/Action-DP_Start-blue">
 </p>
 
 `DP_Start` claims the one-provider lease before registering anything
@@ -114,9 +114,9 @@ End Sub
 ## 💾 Workbook_BeforeSave
 
 <p align="left">
-  <img alt="Event" src="https://img.shields.io/badge/event-Workbook_BeforeSave-217346">
-  <img alt="AutoSave" src="https://img.shields.io/badge/AutoSave-do_not_disrupt-orange">
-  <img alt="Policy" src="https://img.shields.io/badge/policy-lightweight_cleanup-blue">
+  <img alt="Event" src="https://img.shields.io/badge/Event-Workbook_BeforeSave-217346">
+  <img alt="AutoSave" src="https://img.shields.io/badge/AutoSave-Do_not_disrupt-orange">
+  <img alt="Policy" src="https://img.shields.io/badge/Policy-Lightweight_cleanup-blue">
 </p>
 
 Do **not** hide the demo sheet in `Workbook_BeforeSave` when AutoSave is enabled. AutoSave can fire while the user is actively reviewing the demo sheet, and hiding the sheet during save creates a poor user experience.
@@ -165,9 +165,9 @@ For demo workbooks, it is usually better to hide the demo sheet on open and clos
 ## 🖨️ Workbook_BeforePrint
 
 <p align="left">
-  <img alt="Event" src="https://img.shields.io/badge/event-Workbook_BeforePrint-217346">
-  <img alt="Output" src="https://img.shields.io/badge/output-clean_print-blue">
-  <img alt="Artifacts" src="https://img.shields.io/badge/artifacts-hidden_or_purged-orange">
+  <img alt="Event" src="https://img.shields.io/badge/Event-Workbook_BeforePrint-217346">
+  <img alt="Output" src="https://img.shields.io/badge/Output-Clean_print-blue">
+  <img alt="Artifacts" src="https://img.shields.io/badge/Artifacts-Hidden_or_purged-orange">
 </p>
 
 ```vb
@@ -176,7 +176,7 @@ Private Sub Workbook_BeforePrint(Cancel As Boolean)
     'Suppress print-cleanup errors
         On Error Resume Next
 
-    'Exit if another process has already cancelled the print
+    'Exit if another process has already canceled the print
         If Cancel Then Exit Sub
 
     'Close any visible DatePicker form
@@ -199,9 +199,9 @@ End Sub
 ## 🔒 Workbook_BeforeClose
 
 <p align="left">
-  <img alt="Event" src="https://img.shields.io/badge/event-Workbook_BeforeClose-217346">
-  <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-session_shutdown-orange">
-  <img alt="Safety" src="https://img.shields.io/badge/safety-no_cancel_changes-blue">
+  <img alt="Event" src="https://img.shields.io/badge/Event-Workbook_BeforeClose-217346">
+  <img alt="Cleanup" src="https://img.shields.io/badge/Cleanup-Session_shutdown-orange">
+  <img alt="Safety" src="https://img.shields.io/badge/Safety-No_cancel_changes-blue">
 </p>
 
 Call `DP_Stop`. It is the supported shutdown API, not something you implement
@@ -213,7 +213,7 @@ verified retains the local ownership token rather than discarding it, so a faile
 shutdown does not surrender the proof a later retry needs.
 
 That is why a hand-rolled teardown is worse than it looks: it does not just skip
-ownership verification, it also decides that cleanup succeeded without checking.
+ownership verification; it also decides that cleanup succeeded without checking.
 yourself.
 
 ```vb
@@ -267,7 +267,7 @@ This event should not set `Cancel`. It should only clean up.
 `M_ContextMenu_Remove`, `M_KeyboardShortcut_Remove`, `M_Timer_Stop` and
 `M_GridIcon_PurgeAll` are internal and diagnostic. They are `Public` because
 Excel, `Application.Run` and the regression harness must resolve them, which is
-not the same as being supported API.
+not the same as being a supported API.
 
 They perform no ownership check and are **not substitutes for the
 ownership-aware lifecycle API**:
@@ -286,8 +286,8 @@ hand and you already know your copy owns the session.
 ## ⚠️ Close-cancel caveat
 
 <p align="left">
-  <img alt="Caveat" src="https://img.shields.io/badge/caveat-Excel_close_prompt-orange">
-  <img alt="Behavior" src="https://img.shields.io/badge/behavior-known-lightgrey">
+  <img alt="Caveat" src="https://img.shields.io/badge/Caveat-Excel_close_prompt-orange">
+  <img alt="Behavior" src="https://img.shields.io/badge/Behavior-Known-lightgrey">
 </p>
 
 Excel can fire `BeforeClose`, then later let the user cancel the close from a save prompt. If that happens, cleanup may already have run while the workbook remains open.
@@ -311,8 +311,8 @@ DP_RepairRuntime
 ## ✅ Lifecycle checklist
 
 <p align="left">
-  <img alt="Checklist" src="https://img.shields.io/badge/checklist-lifecycle-brightgreen">
-  <img alt="Events" src="https://img.shields.io/badge/events-minimal-blue">
+  <img alt="Checklist" src="https://img.shields.io/badge/Checklist-Lifecycle-brightgreen">
+  <img alt="Events" src="https://img.shields.io/badge/Events-Minimal-blue">
 </p>
 
 - ✅ `Workbook_Open` hides the demo sheet and calls `DP_Start`
