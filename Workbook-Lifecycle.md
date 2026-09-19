@@ -205,6 +205,7 @@ End Sub
 </p>
 
 Call `DP_Stop`. It is the supported shutdown API, not something you implement
+yourself.
 
 Shutdown is a transaction. Every cleanup step is attempted even after an earlier
 one fails, each outcome is recorded, and the provider lease is released **last**,
@@ -214,7 +215,6 @@ shutdown does not surrender the proof a later retry needs.
 
 That is why a hand-rolled teardown is worse than it looks: it does not just skip
 ownership verification; it also decides that cleanup succeeded without checking.
-yourself.
 
 ```vb
 Private Sub Workbook_BeforeClose(Cancel As Boolean)
@@ -298,13 +298,20 @@ In that case, run:
 DP_Start
 ```
 
-or:
-
-```vb
-DP_RepairRuntime
-```
-
-`DP_RepairRuntime` is more aggressive and is preferred when Excel events or icons may be stale.
+> [!IMPORTANT]
+> Use `DP_Start`, not `DP_RepairRuntime`. A completed `BeforeClose` has already
+> run `DP_Stop`, which released the provider lease, so this project no longer
+> owns the session. `DP_RepairRuntime` verifies ownership before doing anything
+> and exits with a refusal when the caller cannot prove it — it repairs a runtime
+> you still own, it does not reclaim one you released.
+>
+> `DP_Start` is the correct call because it re-acquires the lease and re-registers
+> from scratch.
+>
+> `DP_RepairRuntime` remains the right choice for a runtime that is still owned
+> but misbehaving — stale icons, events switched off by another macro — which is
+> the situation described under
+> [Troubleshooting](Troubleshooting).
 
 ---
 
