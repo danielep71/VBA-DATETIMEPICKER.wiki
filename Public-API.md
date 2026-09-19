@@ -75,16 +75,25 @@ lease is temporary.
 Canonical manager bootstrapper. It is the one place that ensures the global manager exists and has a valid Application event hook.
 
 It **preserves** the caller's `Application.EnableEvents` state rather than
-enforcing one, and reports what it found:
+enforcing one:
 
 ```vb
-Public Sub M_Picker_EnsureManager( _
-    Optional ByRef EventsDisabledByCaller As Boolean)
+Public Sub M_Picker_EnsureManager()
 ```
+
+The routine is parameterless. Up to `v1.2.1` it carried an optional
+`EventsDisabledByCaller` output flag; that parameter has been removed. The same
+fact is still reported, through the `EventsDisabledByCaller` field of
+`DP_WriteResult`, which is where a caller that needs it should read it.
 
 A hooked manager cannot receive Excel callbacks while events are disabled, but
 restoring them is the caller's decision. `DP_RepairRuntime` is the only routine
 that deliberately re-enables events.
+
+Its reachability from Alt+F8 is present technical exposure rather than a
+supported design pattern;
+[#25](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/25) will classify
+this surface.
 
 ### `DP_Stop` and `DP_RepairRuntime` verify ownership
 
@@ -116,8 +125,20 @@ Use when:
 - the in-grid icon stopped moving
 - right-click entry does not appear after import
 - Excel events were disabled by another macro
-- the VBA project was reset
 - demo workbook state became stale
+
+> [!IMPORTANT]
+> `DP_RepairRuntime` verifies ownership first and refuses a caller that cannot
+> prove it owns the lease. It repairs a runtime you still own; it does not
+> reclaim one you lost.
+>
+> After a **VBA project reset** or a module re-import, the token proving
+> ownership is gone while the lease survives, so repair refuses. That case needs
+> `DP_ForceReleaseProviderLease` followed by `DP_Start`, or simply restarting
+> Excel — see `DP_ForceReleaseProviderLease` above.
+>
+> The same applies after a completed `Workbook_BeforeClose`: `DP_Stop` has
+> already released the lease, so use `DP_Start`.
 
 ### `DP_Preload`
 
@@ -521,14 +542,23 @@ For demo or development workbooks, expose these macros on a small admin sheet:
 ```vb
 DP_Start
 DP_Show
-DP_RepairRuntime
 DP_Close
-M_GridIcon_PurgeAll
-M_ContextMenu_Remove
-M_KeyboardShortcut_Remove
+DP_Stop
+DP_RepairRuntime
+DP_ForceReleaseProviderLease
 ```
 
-This makes it easy to recover from interrupted tests and validate lifecycle behavior.
+This makes it easy to recover from interrupted tests and validate lifecycle
+behavior.
+
+> [!NOTE]
+> `M_GridIcon_PurgeAll`, `M_ContextMenu_Remove` and `M_KeyboardShortcut_Remove`
+> are deliberately absent from that list. They perform no ownership check,
+> because they are the internals the lifecycle API calls once admission has
+> already been proven. On an admin sheet they are one click away from letting a
+> refused second copy strip the true owner's registrations. Reach for them only
+> when diagnosing a specific problem by hand and you already know your copy owns
+> the session — see [Workbook Lifecycle](Workbook-Lifecycle).
 
 
 ---
@@ -546,9 +576,22 @@ RibbonX `onAction` callbacks must be public procedures in a standard VBA module.
 |---|---|
 | `Ribbon_ShowPicker` | Opens or refreshes the Date / Time Picker by delegating to `DP_Show` |
 | `Ribbon_Reset` | Repairs runtime state by delegating to `DP_RepairRuntime` and can show a success message |
-| `Ribbon_Demo` | Toggles the `DATE PICKER DEMO` worksheet: visible sheets are hidden, hidden sheets are shown and activated |
+| `Ribbon_Demo` | Builds the `DATE PICKER DEMO` worksheet on first use, then toggles it |
+
+`Ribbon_Demo` decides from the sheet's state **before** the sheet is ensured to
+exist, because ensuring it builds it visible:
+
+```text
+absent before        → build, then show and activate
+existed, hidden      → show and activate
+existed, visible     → hide very hidden
+```
+
+`xlSheetHidden` and `xlSheetVeryHidden` are one pre-existing state for this
+decision.
 
 Callbacks should remain thin and should not duplicate DatePicker business logic.
+The RibbonX `onAction` attributes must match these procedure names exactly.
 
 ---
 
@@ -563,13 +606,15 @@ Callbacks should remain thin and should not duplicate DatePicker business logic.
 |---|---|
 | `DP_DemoSheet_Show` | Shows and activates the demo sheet |
 | `DP_DemoSheet_HideVeryHidden` | Hides the demo sheet using `xlSheetVeryHidden` |
-| `DP_DemoSheet_GetSafeVisibleSheet` | Returns a safe non-demo visible worksheet before hiding the demo sheet |
+Excel refuses to hide the last visible worksheet, so `DP_DemoSheet_HideVeryHidden`
+resolves a safe non-demo visible sheet first and exits without hiding when none
+exists. That resolution is internal and has no public entry point.
 
 Recommended lifecycle:
 
 ```text
 Workbook_Open        → DP_DemoSheet_HideVeryHidden
-Ribbon_Demo          → toggle visible / very hidden
+Ribbon_Demo          → build on first use, then toggle
 Workbook_BeforeClose → DP_DemoSheet_HideVeryHidden
 Workbook_BeforeSave  → do not hide demo sheet when AutoSave is used
 ```
