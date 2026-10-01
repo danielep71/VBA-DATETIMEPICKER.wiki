@@ -7,7 +7,7 @@
   <img alt="Audience" src="https://img.shields.io/badge/Audience-Excel_VBA_developers-6f42c1">
 </p>
 
-> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 This page gives you the shortest safe path from imported source files to a working Date / Time Picker in Excel.
 
@@ -35,7 +35,7 @@ src/forms/UF_DatePicker.frm
 src/forms/UF_DatePicker.frx    # include if your exported form created one
 demo/M_DP_DEMO.bas
 demo/M_DEMO_BUILDER.bas
-src/ribbon/customUI14.xml       # optional RibbonX layout
+src/ribbon/customUI.xml         # optional RibbonX layout, with _rels/ and images/
 ```
 
 > [!IMPORTANT]
@@ -144,7 +144,7 @@ In-grid icon
 Ctrl + Shift + D
 ```
 
-For Excel UI callbacks such as shapes, context-menu entries and shortcuts, use `DP_Click`, the public wrapper the project assigns to those surfaces. Ribbon buttons call the Ribbon callbacks — `Ribbon_ShowPicker`, `Ribbon_Reset` and `Ribbon_Demo` — whose names must match the `onAction` attributes in `customUI14.xml` exactly.
+For Excel UI callbacks such as shapes, context-menu entries and shortcuts, use `DP_Click`, the public wrapper the project assigns to those surfaces. Ribbon buttons call the Ribbon callbacks — `Ribbon_ShowPicker`, `Ribbon_Reset` and `Ribbon_Demo` — whose names must match the `onAction` attributes in `customUI.xml` exactly.
 
 ---
 

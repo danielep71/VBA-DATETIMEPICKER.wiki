@@ -6,7 +6,7 @@
   <img alt="Module" src="https://img.shields.io/badge/Module-M_DatePicker-6f42c1">
 </p>
 
-> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 ---
 
@@ -575,7 +575,7 @@ RibbonX `onAction` callbacks must be public procedures in a standard VBA module.
 | Procedure | Purpose |
 |---|---|
 | `Ribbon_ShowPicker` | Opens or refreshes the Date / Time Picker by delegating to `DP_Show` |
-| `Ribbon_Reset` | Repairs runtime state by delegating to `DP_RepairRuntime` and can show a success message |
+| `Ribbon_Reset` | Starts the runtime when no provider holds the lease, otherwise repairs it through `DP_RepairRuntime`; shows a success message only when the recorded outcome succeeded |
 | `Ribbon_Demo` | Builds the `DATE PICKER DEMO` worksheet on first use, then toggles it |
 
 `Ribbon_Demo` decides from the sheet's state **before** the sheet is ensured to

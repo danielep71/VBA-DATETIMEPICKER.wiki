@@ -8,7 +8,7 @@
   <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-Optional-orange">
 </p>
 
-> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 This page explains how to import the Date / Time Picker into an Excel VBA project and preserve the source layout cleanly in GitHub.
 
@@ -35,7 +35,9 @@ VBA-DATETIMEPICKER/
 │  │  ├─ UF_DatePicker.frm
 │  │  └─ UF_DatePicker.frx
 │  └─ ribbon/
-│     └─ customUI14.xml          # optional RibbonX layout
+│     ├─ customUI.xml            # optional RibbonX layout
+│     ├─ _rels/customUI.xml.rels # image id -> file mapping
+│     └─ images/                 # DP_GridIcon_64, reset, demo
 ├─ test/
 │  └─ M_cDP_Test.bas             # regression pack
 ├─ demo/
@@ -104,7 +106,7 @@ A safe import order is:
 6. Import `M_DP_DEMO.bas` and `M_DEMO_BUILDER.bas`
 7. Compile the VBA project
 8. Add workbook lifecycle hooks
-9. Add RibbonX `customUI14.xml` if Ribbon buttons are required
+9. Copy `src/ribbon/` into the package's `customUI/` folder if Ribbon buttons are required (XML, `_rels` and `images`)
 10. Run `DP_Start`
 
 > [!IMPORTANT]
@@ -230,7 +232,7 @@ Ribbon support has two parts:
 
 ```text
 VBA callbacks      → Public Sub procedures in a standard module
-Ribbon layout      → customUI14.xml inside the workbook or add-in package
+Ribbon layout      → customUI/customUI.xml inside the workbook or add-in package
 ```
 
 The VBA callbacks should remain public and thin:

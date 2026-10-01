@@ -1,10 +1,40 @@
 # Wiki Update Notes
 
-> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) (targeted update); full review at [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 This page records what changed in the wiki, by release. Component changes are in
 the repository
 [`CHANGELOG.md`](https://github.com/danielep71/VBA-DATETIMEPICKER/blob/main/CHANGELOG.md).
+
+## v1.2.3 — one caption, the Ribbon source as shipped, truthful Reset
+
+A **targeted** update, not a full review: only the sections below were checked,
+against `69a94d0`. Each changed page's header says so, and keeps `029d3d4` as the
+review point for the rest of the page.
+
+- **Caption** ([#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88)). The component now shows
+  **Date / Time Picker** on every surface. The four-spelling notes were replaced
+  (`In-Grid-Icon-Context-Menu-and-Keyboard`, `UserForm-UI-Layer`,
+  `Customization-and-Theming`) and the Ribbon XML quotes the new label
+  (`Ribbon-Integration`).
+- **Ribbon source** ([#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90)). Every release shipped
+  `customUI/customUI.xml` in the Office 2007 format; the repository had tracked
+  an Office 2010 `customUI14.xml` that no release packaged. Pages now name
+  `customUI.xml`, show the 2006/01 namespace, and give the `src/ribbon/` →
+  `customUI/` mapping including `_rels` and `images` (`Ribbon-Integration`,
+  `Installation-and-Import`, `Getting-Started`, `Settings-and-Configuration`,
+  `Troubleshooting`, `Demo-Sheet-Lifecycle`).
+- **Ribbon Reset** ([#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89)). The warnings that Reset reports
+  success after a refused repair were replaced by the corrected behavior, plus
+  the start-when-the-lease-is-free path (`Ribbon-Integration`,
+  `In-Grid-Icon-Context-Menu-and-Keyboard`, `Testing-and-Demo-Guide`,
+  `Public-API`).
+- **Right-click coverage** ([#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114)). The context-menu page
+  notes registration on every `Cell` / `List Range Popup` bar, so the entry
+  appears in Page Layout view.
+- **Regression figures** (`Testing-and-Demo-Guide`): 31 suites and 911
+  assertions, observed at `69a94d0` on the embedded workbook, with the three new
+  suites listed. The UI smoke total was not observed and is not quoted.
 
 ## v1.2.2 — contracts, ownership, and a full source-verified review
 

@@ -7,7 +7,7 @@
   <img alt="Shortcut" src="https://img.shields.io/badge/default_shortcut-Ctrl_%2B_Shift_%2B_D-orange">
 </p>
 
-> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 The Date / Time Picker stores user preferences through standard VBA registry persistence. Settings are loaded into public module-level state, used by the manager and form, and persisted by explicit settings actions.
 
@@ -341,7 +341,7 @@ button.
 > made, and disabling it restores Excel's **default** handling rather than what
 > was displaced.
 
-Ribbon callbacks are not a persisted setting in the same sense. They are available when the workbook or add-in includes matching RibbonX `customUI14.xml`.
+Ribbon callbacks are not a persisted setting in the same sense. They are available when the workbook or add-in includes matching RibbonX `customUI.xml`.
 
 ---
 

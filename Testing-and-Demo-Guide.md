@@ -7,7 +7,7 @@
   <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-tests_required_if_enabled-217346">
 </p>
 
-> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 Most DatePicker behavior is covered by an automated regression pack. The manual
 tests below remain useful for the parts that depend on Excel UI events, modeless
@@ -50,14 +50,24 @@ TST_DP_RunAll               ' standard pack, no UserForm is shown
 TST_DP_RunAll_WithUISmoke   ' adds a brief open/close of UF_DatePicker
 ```
 
-At the reviewed commit the standard pack runs **28 suites** and **879
-assertions**. With the UI smoke suite that becomes 29 suites and 882 assertions.
+At `69a94d0` the standard pack runs **31 suites** and **911 assertions**
+(observed on the embedded macro-enabled workbook). The UI smoke suite adds one
+suite; its total has not been observed at this commit.
 
 > [!IMPORTANT]
 > Take these figures from an observed run, not from this page. They change
 > whenever a suite is added, and a number quoted here without a run behind it is
 > a claim rather than evidence. The figures above were observed on the reviewed
 > commit named at the top of this page, on the embedded macro-enabled workbook.
+
+Three suites are new in `v1.2.3`:
+
+```text
+ContextMenuCoverage   right-click entry on every same-named bar, caption     #114 #88
+StopWithoutOwnership  when a non-owner DP_Stop reports, and that it
+                      touches nothing                                        #115
+RibbonReset           start-or-repair decision and outcome-based success     #89
+```
 
 Four suites are new in `v1.2.2`:
 
@@ -332,6 +342,7 @@ When RibbonX is included, test:
 1. Click **Show Picker** and confirm the picker opens or refreshes.
 2. Click **Reset** and confirm runtime repair completes and the success message
    appears. The shipped Ribbon labels this button `Reset`, not `Repair Runtime`.
+   On a copy that never started, Reset starts the runtime instead.
 3. Click **Demo** on a workbook that has never shown it, and confirm the demo
    sheet is **built, shown and activated** by that first click.
 4. Click **Demo** while the demo sheet is visible and confirm it becomes
@@ -343,12 +354,9 @@ When RibbonX is included, test:
 8. Confirm `Workbook_BeforeSave` does not hide the demo sheet when AutoSave is active.
 
 > [!NOTE]
-> Step 2 currently passes even when repair **refused**: `Ribbon_Reset` reports
-> success whenever `DP_RepairRuntime` returns without raising, and a refusal
-> returns without raising. To test it meaningfully, run it from a copy that owns
-> the provider lease, and treat a refusal notice followed by a success message as
-> a failure of the test, not of your setup
-> ([#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89)).
+> Since `v1.2.3` a refused repair shows only the refusal, never a success
+> message ([#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89)). A refusal notice followed by a success message is a
+> failure.
 
 ---
 

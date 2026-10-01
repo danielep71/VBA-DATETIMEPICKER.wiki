@@ -6,7 +6,7 @@
   <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-important-orange">
 </p>
 
-> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 The Date / Time Picker provides multiple entry points so users can open it naturally from worksheet workflows.
 
@@ -34,7 +34,9 @@ Policy:
 
 ```text
 Ribbon_ShowPicker   → DP_Show
-Ribbon_Reset        → DP_RepairRuntime, then reports the outcome
+Ribbon_Reset        → DP_Start when no provider holds the lease, otherwise
+                      DP_RepairRuntime; reports success only from the
+                      recorded outcome
 Ribbon_Demo         → build DATE PICKER DEMO on first use, then toggle it
 ```
 
@@ -42,12 +44,10 @@ Ribbon_Demo         → build DATE PICKER DEMO on first use, then toggle it
 exist, because ensuring it builds it visible. See
 [[Ribbon integration|Ribbon-Integration]].
 
-> [!WARNING]
-> `Ribbon_Reset` currently reports success whenever `DP_RepairRuntime` returns
-> without raising — and repair returns without raising when it **refuses** for
-> lack of provider ownership. A non-owning copy therefore sees a refusal notice
-> followed by "repair completed successfully". Treat the success message as
-> "nothing raised", not as "repair happened", until that is corrected.
+> [!NOTE]
+> Up to `v1.2.2`, `Ribbon_Reset` reported success whenever `DP_RepairRuntime`
+> returned, including after a refusal. Since `v1.2.3` it reads the recorded
+> outcome, so a refused repair shows only the refusal ([#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89)).
 
 Ribbon callbacks should live in a standard module and should delegate to the normal public API rather than duplicating DatePicker logic.
 
@@ -132,14 +132,14 @@ Keep this stable for cleanup and compatibility.
 The user-facing caption comes from a constant in the module:
 
 ```vb
-DP_CONTEXT_MENU_CAPTION = "Date Picker"
+DP_CONTEXT_MENU_CAPTION = "Date / Time Picker"
 ```
 
 > [!NOTE]
-> That is a fourth spelling of the component's name, alongside `DATETIME PICKER`
-> on the form, `DateTime Picker` on the Ribbon tab and `Date / Time Picker` in
-> message boxes. Aligning them is
-> [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88).
+> Since `v1.2.3` this matches the form title, the Ribbon group and the message
+> boxes: the component shows one name everywhere, **Date / Time Picker**
+> ([#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88)). The entry is registered on every command bar named `Cell` or
+> `List Range Popup`, so it also appears in Page Layout view ([#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114)).
 >
 > The caption is display text and safe to change. `DP_CONTEXT_MENU_TAG` above is
 > **not**: it is what cleanup uses to find these controls, and renaming it

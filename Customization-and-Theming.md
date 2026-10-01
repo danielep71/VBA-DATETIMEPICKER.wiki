@@ -6,7 +6,7 @@
   <img alt="Safety" src="https://img.shields.io/badge/safety-compile_after_changes-orange">
 </p>
 
-> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 The Date / Time Picker is designed to be customized through constants and settings rather than scattered magic numbers.
 
@@ -26,20 +26,18 @@ Date / Time Picker
 ```
 
 > [!IMPORTANT]
-> The product does not currently use it consistently. Four different spellings
-> are in source:
+> Since `v1.2.3` every surface uses it ([#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88)):
 >
 > ```text
-> DP_FORM_CAPTION           "DATETIME PICKER"      form title bar
-> customUI14.xml            "DateTime Picker"      Ribbon tab and group
+> DP_FORM_CAPTION           "Date / Time Picker"   form title bar
+> customUI.xml              "Date / Time Picker"   Ribbon group
 > DP_MSGBOX_TITLE           "Date / Time Picker"   message boxes
-> DP_CONTEXT_MENU_CAPTION   "Date Picker"          right-click entry
+> DP_CONTEXT_MENU_CAPTION   "Date / Time Picker"   right-click entry
 > ```
 >
-> Aligning them is
-> [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88). Until it
-> lands, change a caption only through its constant, and expect the others not
-> to match.
+> To rename the component, change all four together. The regression pack
+> asserts the form caption and every right-click entry against
+> `DP_MSGBOX_TITLE`, so a partial change fails the run.
 >
 > `DP_FORM_CAPTION` carries an extra constraint: the window handle is resolved
 > by `FindWindow("ThunderDFrame", <form caption>)`, so it must stay non-blank and
@@ -52,7 +50,7 @@ Names that must not change, and why they differ:
 VBA_DATETIMEPICKER      registry application name, context-menu tag and lease
                         bar; renaming orphans settings, strands menu entries and
                         splits the provider-lease protocol
-Ribbon_ShowPicker       bound by name from customUI14.xml onAction attributes
+Ribbon_ShowPicker       bound by name from customUI.xml onAction attributes
 Ribbon_Reset
 Ribbon_Demo
 DP_Show / DP_Click      supported API that host code calls

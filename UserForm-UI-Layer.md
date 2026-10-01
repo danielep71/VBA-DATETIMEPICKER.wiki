@@ -7,7 +7,7 @@
   <img alt="Drag" src="https://img.shields.io/badge/borderless_drag-supported-217346">
 </p>
 
-> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 `UF_DatePicker` is the visible UI layer. It is mostly built at runtime and is responsible for the user's interaction with dates, settings, and shortcuts.
 
@@ -21,11 +21,11 @@
 </p>
 
 > [!NOTE]
-> The form caption is `DP_FORM_CAPTION`, a `Private Const` in the form itself,
-> currently `DATETIME PICKER`. The component uses three different spellings of
-> its own name — that caption, `DateTime Picker` on the Ribbon tab, and
-> `Date / Time Picker` in message boxes. Aligning them is
-> [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88).
+> The form caption is `DP_FORM_CAPTION`, a `Private Const` in the form itself:
+> `Date / Time Picker`, the same name the Ribbon group, the right-click entry and
+> the message boxes use since `v1.2.3` ([#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88)). The caption is also how
+> `M_Window_GetUserFormHwnd` finds the form's native window, so keep it
+> non-blank and distinctive.
 
 The form is composed of:
 

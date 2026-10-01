@@ -6,7 +6,7 @@
   <img alt="Standard Module" src="https://img.shields.io/badge/location-standard_module-orange">
 </p>
 
-> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 The Date / Time Picker can be exposed through Excel Ribbon buttons by mapping RibbonX `onAction` callbacks to public VBA procedures.
 
@@ -40,19 +40,19 @@ The callbacks should stay thin. They should not duplicate calendar logic, write-
 ## 🧾 Example RibbonX mapping
 
 <p align="left">
-  <img alt="RibbonX" src="https://img.shields.io/badge/XML-customUI14.xml-217346">
-  <img alt="Office" src="https://img.shields.io/badge/schema-2009%2F07-blue">
+  <img alt="RibbonX" src="https://img.shields.io/badge/XML-customUI.xml-217346">
+  <img alt="Office" src="https://img.shields.io/badge/schema-2006%2F01-blue">
 </p>
 
-This is what the project actually ships in `src/ribbon/customUI14.xml`:
+This is what the project ships, tracked in `src/ribbon/customUI.xml` (Office 2007 format, the part every release has packaged; [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90)):
 
 ```xml
-<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui">
   <ribbon>
     <tabs>
       <tab idMso="TabHome">
         <group id="grpDateTimePicker"
-               label="DateTime Picker">
+               label="Date / Time Picker">
           <splitButton id="spbDateTimePicker" size="large">
             <button id="btnShowPicker"
                     label="Show Picker"
@@ -89,7 +89,20 @@ Three things about it are deliberate and easy to get wrong when adapting it:
   deliberately one click further away.
 - The images are custom package resources (`DP_GridIcon_64`, `reset`, `demo`),
   not `imageMso` built-ins. A copy of this XML into a workbook without those
-  resources will not render the icons.
+  resources will not render the icons. Since `v1.2.3` they are tracked with the
+  XML, and `src/ribbon/` mirrors the package's `customUI/` folder ([#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90)):
+
+  ```text
+  src/ribbon/customUI.xml                 -> customUI/customUI.xml
+  src/ribbon/_rels/customUI.xml.rels      -> customUI/_rels/customUI.xml.rels
+  src/ribbon/images/DP_GridIcon_64.png    -> customUI/images/DP_GridIcon_64.png
+  src/ribbon/images/reset.png             -> customUI/images/reset.png
+  src/ribbon/images/demo.png              -> customUI/images/demo.png
+  ```
+
+  The `.rels` part maps each `image` id to its file. The **Check Ribbon
+  resources** workflow fails when an id has no mapping or a mapped file is
+  missing.
 
 If you are building your own layout, only the `onAction` names are fixed.
 Everything else — tab, group, labels, images, structure — is yours to choose.
@@ -110,8 +123,9 @@ Ribbon_ShowPicker
     → DP_Show
 
 Ribbon_Reset
-    → DP_RepairRuntime
-    → informational success message
+    → no provider holds the lease  → DP_Start
+    → otherwise                    → DP_RepairRuntime
+    → success message only when the recorded outcome of that call succeeded
 
 Ribbon_Demo
     → capture whether the demo sheet exists, and whether it is visible
@@ -134,20 +148,16 @@ resolution is unchanged.
 The reset success message is useful because repair can complete without an
 obvious visible change.
 
-> [!WARNING]
-> `Ribbon_Reset` reports success whenever `DP_RepairRuntime` returns without
-> raising — and repair **returns without raising when it refuses**. A copy that
-> does not own the provider lease therefore produces a refusal notice followed by
-> "runtime repair completed successfully", which is contradictory and misleading:
->
-> ```text
-> DP_RepairRuntime | Refused | Another DatePicker provider owns this Excel
-> session, or ownership could not be verified
-> Date / Time Picker runtime repair completed successfully.
-> ```
->
-> A callback that reports an outcome should read the outcome rather than assume
-> it from the absence of an error.
+Repair **returns without raising when it refuses**, so "the call returned" is
+not "the call succeeded". Up to `v1.2.2`, a copy that did not own the provider
+lease saw the refusal followed by "runtime repair completed successfully". Since
+`v1.2.3` the callback reads `mDP_LifecycleLastOperation` and
+`mDP_LifecycleLastSucceeded` through `M_Ribbon_LifecycleSucceeded`, and a
+refusal shows only the refusal ([#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89)).
+
+When no provider holds the lease at all, for example a copy whose
+`Workbook_Open` never started it, Reset starts the runtime with `DP_Start`
+instead of refusing. It never takes over a lease another provider holds.
 
 ---
 
@@ -191,7 +201,7 @@ End Sub
 - ✅ callbacks are in a standard module
 - ✅ RibbonX `onAction` names match VBA procedure names exactly
 - ✅ `Ribbon_ShowPicker` delegates to `DP_Show`
-- ✅ `Ribbon_Reset` delegates to `DP_RepairRuntime`
-- ✅ `Ribbon_Reset` reports the repair outcome to the user
+- ✅ `Ribbon_Reset` delegates to `DP_Start` (free lease) or `DP_RepairRuntime`
+- ✅ `Ribbon_Reset` reports success only from the recorded outcome
 - ✅ `Ribbon_Demo` toggles the demo worksheet
 - ✅ demo sheet is not hidden on save when AutoSave is used

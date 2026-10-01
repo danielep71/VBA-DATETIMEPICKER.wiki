@@ -6,7 +6,7 @@
   <img alt="Artifacts" src="https://img.shields.io/badge/Artifacts-events_icons_forms-blue">
 </p>
 
-> **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 This page lists common runtime symptoms and practical fixes.
 
@@ -325,13 +325,13 @@ Likely causes:
 
 - RibbonX `onAction` name does not exactly match the public VBA procedure
 - Callback is not in a standard module
-- Workbook/add-in does not include the expected RibbonX `customUI14.xml`
+- Workbook/add-in does not include the expected RibbonX `customUI/customUI.xml`, its `_rels` part or its images
 - Office object library / `IRibbonControl` signature mismatch
 
 Fix:
 
 ```text
-Confirm customUI14.xml onAction="Ribbon_ShowPicker"
+Confirm customUI.xml onAction="Ribbon_ShowPicker"
 Confirm Public Sub Ribbon_ShowPicker(ByVal Control As IRibbonControl)
 Compile the VBA project
 ```
