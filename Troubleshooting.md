@@ -8,6 +8,16 @@
 
 > **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
+> **Targeted recovery clarification — 2026-10-29:** checked against
+> [`e4a3303`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/e4a3303479e4fbb8040bb680926df4620b311bd1).
+> Use `DP_RepairRuntime` from the copy that owns the runtime, and `DP_Stop` for
+> shutdown. The low-level menu/icon/shortcut helper examples below describe
+> focused diagnostics in an already-owned session; they are not a substitute
+> for ownership-aware repair or shutdown and must not be used to remove a live
+> provider's shared state. A lost ownership token requires the stranded-lease
+> procedure below. The earlier page baseline is retained; no runtime test is
+> claimed by this prose correction.
+
 This page lists common runtime symptoms and practical fixes.
 
 ---
@@ -48,9 +58,11 @@ Then reopen Excel so the add-in startup runs `DP_Start`.
   <img alt="Cause" src="https://img.shields.io/badge/Cause-Stranded_provider_lease-orange">
 </p>
 
-If `DP_Show`, `DP_Start`, `DP_Stop` and `DP_RepairRuntime` all refuse with a
-message about another provider owning the session, the provider lease is
-stranded.
+A startup or repair refusal means this copy cannot establish the required
+ownership. It does not by itself prove a stranded lease: another live copy may
+legitimately own the session. Check for that copy first. In the unreleased
+v1.2.3 source, a non-owner `DP_Stop` is deliberately quiet (#115), so a refusal
+message from every entry point is not a required diagnostic symptom.
 
 The lease lives for the Excel **process**, while the token proving ownership
 lives in VBA **module state**. Anything that clears module state without
@@ -62,14 +74,14 @@ resetting the VBA project
 an unhandled error that reset the project
 ```
 
-This is the single most common cause of "it stopped working after I imported
-the code", and it is not a defect — it is the lease doing its job with no
-surviving claimant.
+Loss of the ownership token after re-import is one possible explanation for
+"it stopped working after I imported the code". Establish that no live provider
+owns the lease before treating it as stranded.
 
 Fix, in order of preference:
 
 ```text
-1. Restart Excel                       always clears it, no risk
+1. Save work and restart Excel         clears the process-local lease
 2. DP_ForceReleaseProviderLease        only when no other copy is running
    then DP_Start
 ```
