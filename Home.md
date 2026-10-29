@@ -14,6 +14,12 @@
 
 > **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
+> **Targeted maintenance review — 2026-10-29:** the caption/window-lookup and
+> integration-scope paragraphs below were checked against
+> [`e4a3303`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/e4a3303479e4fbb8040bb680926df4620b311bd1).
+> The earlier whole-page baseline above is retained; this is not a new release
+> certification or a claim that every Wiki page is current.
+
 > Every page records the release and the commit it was reviewed against. Where
 > this wiki and the
 > [repository documents](https://github.com/danielep71/VBA-DATETIMEPICKER)
@@ -86,8 +92,12 @@ rules.
 Date / Time Picker
 ```
 
-Used in message-box titles and in the text the component shows a user. Captions
-are display text: they can be changed freely, and changing one breaks nothing.
+Used in message-box titles and other visible text. The form caption also acts
+as a native-window lookup key: `M_Window_GetUserFormHwnd` passes it to
+`FindWindow` (`ThunderDFrame`, then `ThunderXFrame`). Keep `DP_FORM_CAPTION`
+non-blank and distinctive among open UserForms; a blank caption prevents lookup,
+and a duplicate can identify another window. Keep the four visible captions
+aligned as described in [Customization and Theming](Customization-and-Theming).
 
 ### Repository name
 
@@ -95,8 +105,8 @@ are display text: they can be changed freely, and changing one breaks nothing.
 VBA-DATETIMEPICKER
 ```
 
-The GitHub repository name. It appears in URLs and does not appear in the source
-at all, so nothing at runtime depends on it.
+The GitHub repository name used in project URLs. It is distinct from the stable
+runtime identifiers below; changing display text does not require renaming them.
 
 ### Runtime identifiers
 
@@ -183,8 +193,10 @@ Beyond the picker itself, the component exposes:
   builds it on first use — see [Demo Sheet Lifecycle](Demo-Sheet-Lifecycle)
 - 💾 No demo-sheet hiding on save, so AutoSave workflows are not disrupted
 
-Each of these is registered application-wide, which is why the component claims
-a one-provider lease and tears itself down through a single supported path. See
+The keyboard shortcut and context-menu registrations use application-wide Excel
+state. The UserForm and demo worksheet are separate host UI objects; they are not
+all application-wide registrations. The component coordinates shared state with
+a one-provider lease and tears down through a single supported path. See
 [Workbook Lifecycle](Workbook-Lifecycle) and [Architecture](Architecture).
 
 ---
