@@ -8,6 +8,11 @@
 
 > **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
+> **Targeted lifecycle clarification — 2026-10-29:** the helper/recipe prose
+> below was checked against `e4a3303479e4fbb8040bb680926df4620b311bd1`.
+> The earlier page review baseline remains historical; v1.2.3 is unreleased,
+> with final package evidence tracked in #122. No runtime tests are claimed.
+
 The Date / Time Picker provides multiple entry points so users can open it naturally from worksheet workflows.
 
 
@@ -152,7 +157,9 @@ M_ContextMenu_Update
 M_ContextMenu_Remove
 ```
 
-Use `M_ContextMenu_Remove` during workbook close or when repairing UI state.
+Use `DP_Stop` for workbook close and `DP_RepairRuntime` from the owning copy for
+repair. `M_ContextMenu_Remove` is a low-level helper used inside those owned
+transactions; it does not independently verify provider ownership.
 
 ---
 
@@ -209,7 +216,8 @@ provide.
   <img alt="Safety" src="https://img.shields.io/badge/safety-best_effort-blue">
 </p>
 
-Remove all integration entry points:
+Low-level removal helpers (diagnostic use only after establishing ownership;
+this sequence is not a complete or ownership-aware shutdown):
 
 ```vb
 M_ContextMenu_Remove
@@ -222,13 +230,16 @@ M_GridIcon_PurgeAll
 `AlternativeText`, and a shape without a valid one is left completely untouched.
 An unrelated shape that happens to share the name survives a purge.
 
-Repair after a broken test:
+Repair after a broken test only while this copy still holds its ownership
+token. After a project reset or re-import, follow the stranded-lease guidance
+in [Troubleshooting](Troubleshooting) instead:
 
 ```vb
 DP_RepairRuntime
 ```
 
-Before saving or printing:
+Focused save/print cleanup in an already-owned session (these direct helpers
+do not establish provider ownership):
 
 ```vb
 DP_Close
