@@ -349,18 +349,27 @@ required and none should be added.
 
 ## 🧹 After import cleanup
 
+> **Targeted correction — 2026-10-29:** startup/repair ownership requirements
+> checked against `e4a3303479e4fbb8040bb680926df4620b311bd1`. The earlier page
+> review baseline is retained; no new Excel execution is claimed.
+
 <p align="left">
   <img alt="Cleanup" src="https://img.shields.io/badge/Cleanup-Recommended-brightgreen">
   <img alt="Runtime" src="https://img.shields.io/badge/Runtime-Fresh_start-217346">
 </p>
 
-After importing or replacing source files:
+After a clean import, follow the startup steps above and use `DP_Start` to
+acquire the provider lease. If a previous import/reset stranded a lease, follow
+**Recovering a stranded lease** before starting; do not try to repair a runtime
+whose ownership token was lost.
+
+For a runtime this copy already owns, the repair command is:
 
 ```vb
 DP_RepairRuntime
 ```
 
-This is a useful first-run command. Repair runs the same cleanup transaction as
+Repair runs the same cleanup transaction as
 shutdown — every step attempted even after an earlier one fails, each outcome
 recorded — and rebuilds the runtime only if that cleanup proved clean. It never
 releases the provider lease, and it forces `Application.EnableEvents` back to
@@ -382,10 +391,10 @@ releases the provider lease, and it forces `Application.EnableEvents` back to
 
 This is exactly the situation the source-import path is built for.
 
-**Recommended:** use the **source-import path** (Option 1 above). It needs no installation, no
-admin rights, and no special configuration — if your environment lets you run macros, importing
-the source just works. This is the path to rely on and to share with colleagues, because it
-depends on nothing beyond macro support.
+**Recommended:** use the **source-import path** (Option 1 above) when registering
+an add-in is unavailable. It avoids add-in registration, but still requires the
+complete source set, supported host/references, and permission to edit and run
+the VBA project. Macro permission alone does not establish those prerequisites.
 
 **About the add-in:** the `.xlam` requires the ability to register an Excel add-in, which managed
 environments often block. Excel does provide a built-in option to auto-load files at startup
