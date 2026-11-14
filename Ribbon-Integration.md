@@ -6,7 +6,13 @@
   <img alt="Standard Module" src="https://img.shields.io/badge/location-standard_module-orange">
 </p>
 
-> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89), [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90) and [#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+
+> **Targeted source alignment — 2026-11-09 ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177)):**
+> the sections changed in this pass were checked against
+> [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46)
+> on `release/v1.2.3`. The review points above remain the baseline for the rest
+> of the page; no runtime tests are claimed.
 
 The Date / Time Picker can be exposed through Excel Ribbon buttons by mapping RibbonX `onAction` callbacks to public VBA procedures.
 
@@ -15,7 +21,7 @@ Ribbon support is intentionally callback-based:
 - 🎛️ Ribbon layout belongs to the workbook / add-in RibbonX XML
 - 🧰 callback procedures live in a standard VBA module
 - 🧠 callbacks delegate to the normal DatePicker public API
-- 🧹 runtime repair remains available through a dedicated Ribbon action
+- 🧹 a dedicated Ribbon action starts the runtime when no provider holds the lease, and repairs it otherwise
 - 📘 the demo worksheet can be opened or hidden through a Ribbon toggle
 
 ---
@@ -30,7 +36,7 @@ Ribbon support is intentionally callback-based:
 | Callback | Purpose |
 |---|---|
 | `Ribbon_ShowPicker` | Opens or refreshes the Date / Time Picker |
-| `Ribbon_Reset` | Repairs DatePicker runtime state through `DP_RepairRuntime` |
+| `Ribbon_Reset` | Starts the runtime through `DP_Start` when no provider holds the lease; otherwise repairs it through `DP_RepairRuntime` |
 | `Ribbon_Demo` | Builds the `DATE PICKER DEMO` worksheet on first use, then toggles it |
 
 The callbacks should stay thin. They should not duplicate calendar logic, write-back logic, settings logic, or manager logic.

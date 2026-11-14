@@ -8,6 +8,12 @@
 
 > **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
+> **Targeted source alignment — 2026-11-09 ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177)):**
+> the sections changed in this pass were checked against
+> [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46)
+> on `release/v1.2.3`. The review points above remain the baseline for the rest
+> of the page; no runtime tests are claimed.
+
 ---
 
 `cDatePickerManager` is the controller that connects the Date / Time Picker to Excel's runtime context.
@@ -30,6 +36,7 @@ The manager centralizes:
 - workbook activation/deactivation
 - window activation/deactivation
 - save/print/close boundaries
+- restoring a missing right-click entry before the cell menu opens (`SheetBeforeRightClick`)
 - stale UI cleanup
 - in-grid icon refresh
 - reentrancy protection
@@ -163,6 +170,37 @@ Avoid blocking Excel shutdown/save/print
 
 ---
 
+## 🖱️ Right-click re-ensure
+
+<p align="left">
+  <img alt="Event" src="https://img.shields.io/badge/event-SheetBeforeRightClick-217346">
+  <img alt="Issue" src="https://img.shields.io/badge/issue-%23113-blue">
+</p>
+
+Loaded from Excel's alternate startup folder, the add-in was observed to start
+and own the runtime, yet by the first right-click both its context-menu entry and
+its provider lease bar — each a temporary command bar item — were gone. What
+removed them was not identified
+([#113](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/113)).
+
+The manager therefore handles `SheetBeforeRightClick`, which fires before Excel
+shows the cell menu, and delegates to `M_ContextMenu_EnsureForRightClick`:
+
+```text
+copy holds its owner token, lease bar gone   → reclaim the free lease silently
+copy does not own the runtime                → do nothing
+right-click setting disabled                 → do nothing (removal stays with M_ContextMenu_Update)
+otherwise                                    → re-add the entry to any Cell / List Range Popup bar that lost it
+```
+
+A lease held by another copy, or unreadable, is never taken; a copy that never
+held a token never claims one here. `Cancel` is never set, so the normal menu
+always opens, and errors are written to the Immediate window rather than raised.
+`M_ContextMenu_EnsureForRightClick` is technically `Public`, for the manager and
+the regression harness, but it is not supported API.
+
+---
+
 ## 🔎 Date-cell detection
 
 <p align="left">
@@ -205,10 +243,16 @@ Ribbon callbacks should not own manager logic directly. They should call public 
 
 ```vb
 DP_Show
+DP_Start
 DP_RepairRuntime
 DP_DemoSheet_Show
 DP_DemoSheet_HideVeryHidden
 ```
+
+`Ribbon_Reset` calls `DP_Start` when no provider holds the lease, so it also
+starts a copy whose runtime never started, and `DP_RepairRuntime` otherwise. It
+never takes over a lease another provider holds
+([#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89)).
 
 The manager remains responsible for Application-level events and high-frequency worksheet context changes. Ribbon callbacks are user-facing entry points into the same runtime path.
 

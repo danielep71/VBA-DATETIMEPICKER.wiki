@@ -7,11 +7,17 @@
   <img alt="Audience" src="https://img.shields.io/badge/Audience-Excel_VBA_developers-6f42c1">
 </p>
 
-> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89), [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90) and [#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+
+> **Targeted source alignment — 2026-11-09 ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177)):**
+> the sections changed in this pass were checked against
+> [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46)
+> on `release/v1.2.3`. The review points above remain the baseline for the rest
+> of the page; no runtime tests are claimed.
 
 This page gives you the shortest safe path from imported source files to a working Date / Time Picker in Excel.
 
-> 💡 **Just want to use the picker, not develop with it?** You don't need the steps below. Install the prebuilt add-in instead — download the `.xlam` asset from the [latest release](https://github.com/danielep71/VBA-DATETIMEPICKER/releases/latest), verify its SHA-256 against the value published there, and enable it (see the **Installing the prebuilt add-in** section of [Installation and Import](Installation-and-Import)). The asset name carries the version, for example `DATETIMEPICKER.v1.2.1.xlam`, so take the exact filename from the Release page. The rest of this page is for embedding the picker into your own VBA project.
+> 💡 **Just want to use the picker, not develop with it?** You don't need the steps below. Install the prebuilt add-in instead — download the `.xlam` asset from the [latest release](https://github.com/danielep71/VBA-DATETIMEPICKER/releases/latest), verify its SHA-256 against the value published there, and enable it (see the **Installing the prebuilt add-in** section of [Installation and Import](Installation-and-Import)). The asset name carries the version as `DATETIMEPICKER.vX.Y.Z.xlam` — for the current release, `DATETIMEPICKER.v1.2.2.xlam` — so take the exact filename from the Release page. The rest of this page is for embedding the picker into your own VBA project.
 
 ---
 
@@ -75,7 +81,7 @@ Selection changes / context changes refresh UI
     ↓
 Ribbon / context menu / grid icon / Ctrl + Shift + D can open the picker
     ↓
-DP_Show or DP_Click opens UF_DatePicker modelessly
+DP_Show opens UF_DatePicker modelessly
 ```
 
 The manager keeps the in-grid icon, context behavior, and open form synchronized with the current Excel context.
@@ -144,7 +150,7 @@ In-grid icon
 Ctrl + Shift + D
 ```
 
-For Excel UI callbacks such as shapes, context-menu entries and shortcuts, use `DP_Click`, the public wrapper the project assigns to those surfaces. Ribbon buttons call the Ribbon callbacks — `Ribbon_ShowPicker`, `Ribbon_Reset` and `Ribbon_Demo` — whose names must match the `onAction` attributes in `customUI.xml` exactly.
+For Excel UI callbacks such as shapes and context-menu entries, use `DP_Click`, the public wrapper the project assigns to those surfaces; it delegates to `DP_OpenForActiveCell`, which calls `DP_Show`. The `Ctrl + Shift + D` shortcut is bound directly to `DP_OpenForActiveCell`. Ribbon buttons call the Ribbon callbacks — `Ribbon_ShowPicker` (which calls `DP_Show`), `Ribbon_Reset` and `Ribbon_Demo` — whose names must match the `onAction` attributes in `customUI.xml` exactly.
 
 ---
 
@@ -184,12 +190,12 @@ events off is the usual reason repair is needed.
 After import and startup:
 
 - ✅ `DP_Start` runs without error
-- ✅ `Ctrl + Shift + D` opens or refreshes the picker when keyboard integration is enabled
+- ✅ `Ctrl + Shift + D` opens or refreshes the picker while keyboard integration is enabled (the default)
 - ✅ right-click menu entry appears when right-click integration is enabled
 - ✅ in-grid icon appears or moves near eligible date cells when in-grid integration is enabled
 - ✅ `DP_Show` opens the form modelessly
 - ✅ Today writes a date-only value
-- ✅ Now writes a date-time value
+- ✅ the footer Time action writes a date-time value
 - ✅ `DP_Close` closes the form without leaving visible artifacts
 - ✅ `DP_RepairRuntime` restores behavior after deliberately setting `Application.EnableEvents = False`
 - ✅ Ribbon `Show Picker`, `Reset` and `Demo` buttons work when RibbonX is included

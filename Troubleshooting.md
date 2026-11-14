@@ -6,7 +6,7 @@
   <img alt="Artifacts" src="https://img.shields.io/badge/Artifacts-events_icons_forms-blue">
 </p>
 
-> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89), [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90) and [#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 > **Targeted recovery clarification — 2026-10-29:** checked against
 > [`e4a3303`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/e4a3303479e4fbb8040bb680926df4620b311bd1).
@@ -17,6 +17,12 @@
 > provider's shared state. A lost ownership token requires the stranded-lease
 > procedure below. The earlier page baseline is retained; no runtime test is
 > claimed by this prose correction.
+
+> **Targeted source alignment — 2026-11-09 ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177)):**
+> the sections changed in this pass were checked against
+> [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46)
+> on `release/v1.2.3`. The review points above remain the baseline for the rest
+> of the page; no runtime tests are claimed.
 
 This page lists common runtime symptoms and practical fixes.
 
@@ -29,9 +35,10 @@ This page lists common runtime symptoms and practical fixes.
   <img alt="Cause" src="https://img.shields.io/badge/Cause-File_blocked_or_disabled-orange">
 </p>
 
-After installing the published `.xlam` — the filename carries the version, for
-example `DATETIMEPICKER.v1.2.1.xlam` — the Ribbon button, right-click entry, or
-`Ctrl + Shift + D` may be missing.
+After installing the published `.xlam` — the filename carries the version as
+`DATETIMEPICKER.vX.Y.Z.xlam`, `DATETIMEPICKER.v1.2.2.xlam` for the current
+release — the Ribbon button, right-click entry, or `Ctrl + Shift + D` may be
+missing.
 
 Likely causes:
 
@@ -213,6 +220,13 @@ Check setting:
 
 ```vb
 Debug.Print M_Settings_GetEnableKeyboardShortcut()
+```
+
+The shortcut is on by default, so `False` means it was turned off. The settings
+panel has no checkbox for it; turn it back on with:
+
+```vb
+M_Settings_SetEnableKeyboardShortcut True
 ```
 
 Refresh shortcut:

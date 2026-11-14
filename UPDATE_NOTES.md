@@ -1,6 +1,6 @@
 # Wiki Update Notes
 
-> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) (targeted update); full review at [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) (targeted update); source alignment at [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46); full review at [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 This page records what changed in the wiki, by release. Component changes are in
 the repository
@@ -32,9 +32,72 @@ review point for the rest of the page.
 - **Right-click coverage** ([#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114)). The context-menu page
   notes registration on every `Cell` / `List Range Popup` bar, so the entry
   appears in Page Layout view.
-- **Regression figures** (`Testing-and-Demo-Guide`): 31 suites and 911
-  assertions, observed at `69a94d0` on the embedded workbook, with the three new
-  suites listed. The UI smoke total was not observed and is not quoted.
+- **Regression figures** (`Testing-and-Demo-Guide`): 911 assertions, observed
+  at `69a94d0` on the embedded workbook when the standard pack had 31 suites. The
+  UI smoke total was not observed and is not quoted. Corrected below for the
+  suite added after that commit.
+
+### Source alignment ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177))
+
+A second targeted pass, checked against `7c54f9b` on `release/v1.2.3`. Each
+changed page carries a dated note naming that commit; no runtime tests are
+claimed.
+
+- **Lost right-click entry and lease** ([#113](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/113)). No page covered it.
+  The manager's `SheetBeforeRightClick` handler, which restores a missing entry
+  and lets the token holder reclaim a vanished lease, is now described
+  (`Manager-and-Events`, `Architecture`, `In-Grid-Icon-Context-Menu-and-Keyboard`),
+  and so is the matching `DP_Stop` reclaim path (`Public-API`,
+  `Installation-and-Import`).
+- **Keyboard shortcut default.** Several pages said `Ctrl + Shift + D` is bound
+  only when explicitly enabled. It is on by default
+  (`DP_DEFAULT_ENABLE_KEYBOARD = True`); the pages now say so and show how to
+  turn it off with `M_Settings_SetEnableKeyboardShortcut False`, since the
+  settings panel has no checkbox (`Settings-and-Configuration`,
+  `Keyboard-and-Interaction-Model`, `In-Grid-Icon-Context-Menu-and-Keyboard`,
+  `Installation-and-Import`, `Troubleshooting`, `Getting-Started`).
+- **Open routing.** The shortcut is bound to `DP_OpenForActiveCell` and the
+  Ribbon calls `Ribbon_ShowPicker` → `DP_Show`; neither goes through `DP_Click`
+  (`Architecture`, `Getting-Started`, `Public-API`). `DP_Click` is described as
+  the public UI callback it is, not as primary API (`Customization-and-Theming`,
+  `Public-API`; [#25](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/25)).
+- **Ribbon Reset** described as repair-only on three pages; it starts the
+  runtime with `DP_Start` when no provider holds the lease (`Ribbon-Integration`,
+  `Manager-and-Events`, `In-Grid-Icon-Context-Menu-and-Keyboard`).
+- **Regression figures** (`Testing-and-Demo-Guide`): the current source has 32
+  standard suites plus UI smoke; four suites are new in `v1.2.3`, including
+  `ContextMenuResync`. The 911 figure is scoped to `69a94d0`; the count for the
+  release commit is re-measured at release certification
+  ([#122](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/122)). The
+  example summary line no longer carries a figure.
+- **Settings sections.** The registry sections (`Display`, `Behavior`,
+  `Features`, `Advanced`) and the panel tabs (Display, Behavior, Integration)
+  were conflated; clock and size mode are stored under `Behavior`
+  (`Settings-and-Configuration`).
+- **Smaller corrections:** the footer button is **Time**, not Now; the asset
+  name pattern is `DATETIMEPICKER.vX.Y.Z.xlam` (`v1.2.2` current); the
+  `src/` → `demo/` compile dependency was introduced during the `v1.2.0` cycle,
+  not before it; the repository tree gains `NOTICE`, the two `docs/` detail
+  files, `tools/`, `pyproject.toml`, `index.html` and `.nojekyll`, and `VERSION`
+  is the authoritative current version; a dangling "Option 1" reference was
+  fixed. Page stamps now list
+  [#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114) with the
+  other `v1.2.3` issues.
+
+### Follow-up alignment (2026-11-14)
+
+Checked against [`15bd6c5`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/15bd6c5b7fcb0bad244211875caefa29f8c4f42e) on `release/v1.2.3`.
+
+- **Provider-lease boundary** (`Installation-and-Import`): `v1.2.0` checked the
+  lease only in `DP_Start`; every entry path checks it from `v1.2.1`, so copies
+  that share an Excel session should all be `v1.2.1` or later
+  ([#193](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/193)).
+- **Testing** (`Testing-and-Demo-Guide`): the one-command run
+  `tools/Certify-Excel.cmd` ([#196](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/196));
+  the latest observed count, 946 at `15bd6c5`; the assertions added to
+  `MultiAreaWriteResult` ([#182](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/182)) and
+  `DemoFastMode` ([#183](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/183)); and the
+  demo-builder symbols the harness now uses.
 
 ## v1.2.2 — contracts, ownership, and a full source-verified review
 

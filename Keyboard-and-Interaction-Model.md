@@ -9,6 +9,12 @@
 
 > **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
+> **Targeted source alignment — 2026-11-09 ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177)):**
+> the sections changed in this pass were checked against
+> [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46)
+> on `release/v1.2.3`. The review points above remain the baseline for the rest
+> of the page; no runtime tests are claimed.
+
 The Date / Time Picker supports mouse and keyboard workflows. This is important for real spreadsheet users who alternate between cell selection, data entry, and navigation.
 
 ---
@@ -17,7 +23,7 @@ The Date / Time Picker supports mouse and keyboard workflows. This is important 
 
 <p align="left">
   <img alt="Launch" src="https://img.shields.io/badge/launch-Ctrl_%2B_Shift_%2B_D-orange">
-  <img alt="Callback" src="https://img.shields.io/badge/callback-DP_Show_or_DP_Click-blue">
+  <img alt="Callback" src="https://img.shields.io/badge/callback-DP__OpenForActiveCell-blue">
 </p>
 
 The default global keyboard shortcut is:
@@ -33,6 +39,19 @@ menu and grid icon reach.
 
 The qualification matters: the bound name includes the host workbook, so renaming
 or moving the host invalidates the registration until it is re-registered.
+
+The shortcut is **on by default** (`DP_DEFAULT_ENABLE_KEYBOARD = True`). The
+settings panel has no checkbox for it; to turn it off, call:
+
+```vb
+M_Settings_SetEnableKeyboardShortcut False
+```
+
+This saves `EnableKeyboardShortcut` under the `Features` registry section, so the
+choice survives later sessions, and immediately restores `Ctrl + Shift + D` to
+Excel's default handling. `M_Settings_SetEnableKeyboardShortcut True` binds it
+again. The setter does not check runtime ownership and the binding is
+session-wide, so call it from the copy that owns the runtime.
 
 ---
 
@@ -143,5 +162,5 @@ the form background — see [[UserForm UI layer|UserForm-UI-Layer]].
 - ✅ overlay panels handle Esc before the full form closes
 - ✅ day cells are large enough for practical mouse use
 - ✅ hover state resets when the pointer arrives on another surface
-- ✅ Today and Now are accessible by both mouse and keyboard
-- ✅ global shortcut is bound only when explicitly enabled, never as a fallback
+- ✅ the Today and Time footer actions are reachable by mouse and by `T` / `N`
+- ✅ global shortcut is bound while its setting is enabled (the default) and never as a fallback for other disabled entry points

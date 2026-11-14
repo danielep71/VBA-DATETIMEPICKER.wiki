@@ -6,7 +6,13 @@
   <img alt="Module" src="https://img.shields.io/badge/Module-M_DatePicker-6f42c1">
 </p>
 
-> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89), [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90) and [#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+
+> **Targeted source alignment — 2026-11-09 ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177)):**
+> the sections changed in this pass were checked against
+> [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46)
+> on `release/v1.2.3`. The review points above remain the baseline for the rest
+> of the page; no runtime tests are claimed.
 
 ---
 
@@ -101,6 +107,16 @@ Both decline unless the caller can prove it owns the lease. Refusing a second
 copy at startup would protect nothing while its shutdown still removed the
 owner's registrations.
 
+`DP_Stop` has one narrow reclaim path
+([#113](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/113),
+[#115](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/115)): a copy that
+still holds its owner token but whose lease bar has vanished, leaving the lease
+free, first reclaims it silently and then stops as the owner. A lease held by
+another copy, or unreadable, is never taken. A stop that still cannot prove
+ownership touches nothing, shows no message — it usually runs at Excel exit —
+and writes one line to the Immediate window. `DP_RepairRuntime` has no such
+path.
+
 `DP_Stop` releases the lease last, and only when critical cleanup is proven
 clean. Teardown attempts every cleanup step even after one fails, and a lease-bar
 deletion that cannot be verified retains the local ownership token rather than
@@ -178,13 +194,20 @@ Public callback entry point for UI integrations such as:
 - context menu item
 - worksheet shape
 - in-grid icon
-- keyboard shortcut macro assignment
 
-It delegates to the normal ActiveCell-based open path.
+It delegates to `DP_OpenForActiveCell`. The keyboard shortcut is not routed
+through `DP_Click`: `Application.OnKey` binds `Ctrl + Shift + D` to
+`DP_OpenForActiveCell` directly.
+
+`DP_Click` is `Public` so Excel UI surfaces can call it. It is not part of the
+README's primary consumer API, and the classification of this callback surface
+is open under [#25](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/25);
+host code should call `DP_Show`.
 
 ### `DP_OpenForActiveCell`
 
-Thin public helper intended for explicit ActiveCell-based open actions.
+Thin public helper intended for explicit ActiveCell-based open actions. It is
+the `Ctrl + Shift + D` callback and delegates to `DP_Show`.
 
 ### `DP_Close`
 

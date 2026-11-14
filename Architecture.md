@@ -8,6 +8,12 @@
 
 > **Applies to:** `v1.2.2` &nbsp;·&nbsp; **Reviewed commit:** [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
+> **Targeted source alignment — 2026-11-09 ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177)):**
+> the sections changed in this pass were checked against
+> [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46)
+> on `release/v1.2.3`. The review points above remain the baseline for the rest
+> of the page; no runtime tests are claimed.
+
 The Date / Time Picker is organized as a small Excel/VBA runtime component rather than a single monolithic UserForm.
 
 ---
@@ -75,6 +81,10 @@ Owns Excel event orchestration:
 
 - `SheetSelectionChange`
 - `SheetChange`
+- `SheetBeforeRightClick` — restores a missing right-click entry before the cell
+  menu opens, reclaiming a vanished lease only for the copy that still holds its
+  owner token ([#113](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/113));
+  see [[Manager and Events|Manager-and-Events]]
 - `SheetActivate`
 - `WorkbookActivate`
 - `WorkbookDeactivate`
@@ -143,11 +153,9 @@ Current ActiveCell context refreshed
 Typical open:
 
 ```text
-User clicks Ribbon button / context menu / grid icon / Ctrl + Shift + D shortcut
-    ↓
-DP_Click
-    ↓
-DP_Show
+Context menu / grid icon  → DP_Click → DP_OpenForActiveCell → DP_Show
+Ctrl + Shift + D          → DP_OpenForActiveCell → DP_Show
+Ribbon Show Picker        → Ribbon_ShowPicker → DP_Show
     ↓
 ActiveCell date resolved
     ↓
@@ -298,9 +306,9 @@ offset that maintenance cost.
 > unresolved reference at compile time.
 >
 > That is exactly the partial-import failure this rationale exists to prevent,
-> reintroduced through a dependency in the opposite direction. It predates
-> `v1.2.0` and is recorded here as current fact rather than intended
-> architecture; removing it is
+> reintroduced through a dependency in the opposite direction. It was introduced
+> during the `v1.2.0` cycle (it is absent at `v1.1.1`) and is recorded here as
+> current fact rather than intended architecture; removing it is
 > [#86](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/86), under the
 > module-boundary work in
 > [#24](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/24).

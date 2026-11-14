@@ -6,12 +6,18 @@
   <img alt="Cleanup" src="https://img.shields.io/badge/cleanup-important-orange">
 </p>
 
-> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89), [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90) and [#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
 
 > **Targeted lifecycle clarification — 2026-10-29:** the helper/recipe prose
 > below was checked against `e4a3303479e4fbb8040bb680926df4620b311bd1`.
 > The earlier page review baseline remains historical; v1.2.3 is unreleased,
 > with final package evidence tracked in #122. No runtime tests are claimed.
+
+> **Targeted source alignment — 2026-11-09 ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177)):**
+> the sections changed in this pass were checked against
+> [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46)
+> on `release/v1.2.3`. The review points above remain the baseline for the rest
+> of the page; no runtime tests are claimed.
 
 The Date / Time Picker provides multiple entry points so users can open it naturally from worksheet workflows.
 
@@ -145,6 +151,9 @@ DP_CONTEXT_MENU_CAPTION = "Date / Time Picker"
 > boxes: the component shows one name everywhere, **Date / Time Picker**
 > ([#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88)). The entry is registered on every command bar named `Cell` or
 > `List Range Popup`, so it also appears in Page Layout view ([#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114)).
+> If the entry has been removed after startup, the manager restores it from
+> `SheetBeforeRightClick`, before the menu opens, for the copy that owns the
+> runtime and only while the right-click setting is enabled ([#113](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/113)).
 >
 > The caption is display text and safe to change. `DP_CONTEXT_MENU_TAG` above is
 > **not**: it is what cleanup uses to find these controls, and renaming it
@@ -177,7 +186,21 @@ Ctrl + Shift + D
 ```
 
 Bound through `Application.OnKey` using the key string in
-`DP_KEYBOARD_SHORTCUT_KEY`, currently `"^+d"`.
+`DP_KEYBOARD_SHORTCUT_KEY`, currently `"^+d"`, to a workbook-qualified
+`DP_OpenForActiveCell`.
+
+The shortcut is **on by default** (`DP_DEFAULT_ENABLE_KEYBOARD = True`). The
+settings panel has no checkbox for it; to turn it off, call:
+
+```vb
+M_Settings_SetEnableKeyboardShortcut False
+```
+
+This saves `EnableKeyboardShortcut` under the `Features` registry section, so the
+choice survives later sessions, and immediately restores `Ctrl + Shift + D` to
+Excel's default handling. `M_Settings_SetEnableKeyboardShortcut True` binds it
+again. The setter does not check runtime ownership and the binding is
+session-wide, so call it from the copy that owns the runtime.
 
 Important routines:
 
@@ -205,7 +228,7 @@ provide.
 > enabling the shortcut may silently replace one another workbook or add-in made,
 > and disabling it restores Excel's **default** handling rather than what was
 > displaced. If `Ctrl + Shift + D` matters to something else in your session,
-> leave the DatePicker shortcut disabled.
+> disable the DatePicker shortcut as shown above.
 
 ---
 
@@ -278,5 +301,5 @@ DP_Stop
 - ✅ grid icon is removed when disabled
 - ✅ grid icons are purged before save/print/close
 - ✅ repair macro restores entry points after interrupted macros
-- ✅ Ribbon callbacks delegate to `DP_Show`, `DP_RepairRuntime` and the demo-sheet build-then-toggle path
-- ✅ `Ctrl + Shift + D` is bound only when the shortcut setting is enabled
+- ✅ Ribbon callbacks delegate to `DP_Show`, `DP_Start` (Reset, when no provider holds the lease) or `DP_RepairRuntime`, and the demo-sheet build-then-toggle path
+- ✅ `Ctrl + Shift + D` is bound while the shortcut setting is enabled (the default) and removed when it is disabled

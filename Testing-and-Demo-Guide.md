@@ -7,7 +7,16 @@
   <img alt="Ribbon" src="https://img.shields.io/badge/Ribbon-tests_required_if_enabled-217346">
 </p>
 
-> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89), [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90) and [#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+
+> **Targeted source alignment — 2026-11-09 ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177)):**
+> the sections changed in this pass were checked against
+> [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46)
+> on `release/v1.2.3`. The review points above remain the baseline for the rest
+> of the page; no runtime tests are claimed.
+
+> **Follow-up alignment — 2026-11-14:** the sections changed in this pass were
+> checked against [`15bd6c5`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/15bd6c5b7fcb0bad244211875caefa29f8c4f42e) on `release/v1.2.3`.
 
 Most DatePicker behavior is covered by an automated regression pack. The manual
 tests below remain useful for the parts that depend on Excel UI events, modeless
@@ -20,7 +29,7 @@ construct, such as two DatePicker copies in one Excel session.
 
 <p align="left">
   <img alt="Module" src="https://img.shields.io/badge/module-M__cDP__Test-6f42c1">
-  <img alt="Suites" src="https://img.shields.io/badge/suites-28_standard-217346">
+  <img alt="Suites" src="https://img.shields.io/badge/suites-32_standard-217346">
   <img alt="Output" src="https://img.shields.io/badge/output-TST__DP__RESULTS-blue">
 </p>
 
@@ -32,8 +41,10 @@ run it from the Immediate window.
 > building its result sheet through `DEMO_Sheet_BuildTemplate` and exercising the
 > fast-mode transaction through `DEMO_FastMode_Begin`, `DEMO_FastMode_End`,
 > `DEMO_FastMode_Test_ArmFault`, `DEMO_FastMode_ResolveFailure` and
-> `tDEMOFastModeState` — so `TST_DP_RunAll` will not compile without that module
-> imported.
+> `tDEMOFastModeState`, and checking the button grid through `DEMO_Btn_AddGrid`,
+> `DEMO_DEMOButton_NotAssigned`, `UI_COLOR_PRIMARY_BG` and `UI_COLOR_NEUTRAL_200`
+> — so `TST_DP_RunAll` will not compile without that module imported. The harness
+> makes no reference to `demo/M_DP_DEMO.bas`.
 >
 > Separately, the product itself does not compile from `src/` alone:
 > `M_DatePicker` reaches `DP_Demo_EnsureDemoSheet` in `demo/M_DP_DEMO.bas`. Both
@@ -50,23 +61,44 @@ TST_DP_RunAll               ' standard pack, no UserForm is shown
 TST_DP_RunAll_WithUISmoke   ' adds a brief open/close of UF_DatePicker
 ```
 
-At `69a94d0` the standard pack runs **31 suites** and **911 assertions**
-(observed on the embedded macro-enabled workbook). The UI smoke suite adds one
-suite; its total has not been observed at this commit.
+The current source runs **32 standard suites**; the UI smoke suite adds one.
+
+The latest observed assertion count is **946**, measured on 2026-11-14 at
+[`15bd6c5`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/15bd6c5b7fcb0bad244211875caefa29f8c4f42e), the head of
+`release/v1.2.3` (same tree as `820a45f`). The run used
+[`tools/Certify-Excel.cmd`](#one-command-run-on-windows) on Excel 16.0.20430.20180 64-bit, Windows 11, in
+the embedded workbook the tool builds: `State=PASS; Run=946; Passed=946;
+Failed=0; CleanupFailures=0`. Earlier figures: **929** at `5f6244b` and **911**
+at `69a94d0` (31 suites, before `ContextMenuResync`). The count for the release
+commit is still re-measured at release certification
+([#122](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/122)), on both packaged
+hosts. The UI smoke total has not been observed.
 
 > [!IMPORTANT]
 > Take these figures from an observed run, not from this page. They change
 > whenever a suite is added, and a number quoted here without a run behind it is
-> a claim rather than evidence. The figures above were observed on the reviewed
-> commit named at the top of this page, on the embedded macro-enabled workbook.
+> a claim rather than evidence. The assertion count above was observed at
+> `15bd6c5`, on the embedded workbook built by `tools/Certify-Excel.cmd`, and
+> applies to that commit only.
 
-Three suites are new in `v1.2.3`:
+Four suites are new in `v1.2.3`:
 
 ```text
 ContextMenuCoverage   right-click entry on every same-named bar, caption     #114 #88
+ContextMenuResync     right-click entry and vanished lease restored before
+                      the menu opens, owner only                             #113
 StopWithoutOwnership  when a non-owner DP_Stop reports, and that it
                       touches nothing                                        #115
 RibbonReset           start-or-repair decision and outcome-based success     #89
+```
+
+Two existing suites gained assertions in `v1.2.3`:
+
+```text
+MultiAreaWriteResult  D25 and D27 written through the selection path,
+                      D26 between them untouched                           #182
+DemoFastMode          grid button style (IsPrimary), placeholder and named
+                      actions, rejected specifications (error 2162)        #183
 ```
 
 Four suites are new in `v1.2.2`:
@@ -98,12 +130,27 @@ Both write to a `TST_DP_RESULTS` worksheet in the host workbook, one row per
 assertion, and echo the same rows to the Immediate window. A `TST_DP_SCRATCH`
 worksheet is created for the run and deleted afterwards.
 
+### One-command run on Windows
+
+`tools/Certify-Excel.cmd` (double click) builds a new workbook from the checked-out
+commit, imports the `packaged-hosts` modules of `tools/vba-projects.json` in
+order, compiles, runs `TST_DP_RunAll` (`-WithUISmoke` for the UI variant) and
+writes an evidence folder next to the checkout: `certification.txt` (verdict,
+commit, host and the summary line verbatim), `summary.json`, `results.tsv`,
+`session.log` and the workbook. It needs **Trust access to the VBA project object
+model**, which it reads and never changes; close other Excel work first. Pass
+`-RepoRoot <folder>` to test another checkout, such as a pull request's
+worktree. The repository's `tools/README.md` documents the parameters
+([#196](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/196)). It covers compilation and
+the regression pack, not the manual sections below.
+
 ### Reading the result
 
-The last row is the verdict:
+The last row is the verdict. Its shape, with the counts left as placeholders
+because they depend on the commit and the run:
 
 ```text
-INFO | Harness | Summary | State=PASS; Run=879; Passed=879; Failed=0; CleanupFailures=0
+INFO | Harness | Summary | State=PASS; Run=<n>; Passed=<n>; Failed=0; CleanupFailures=0
 ```
 
 `State` is one of:

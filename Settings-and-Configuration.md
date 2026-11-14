@@ -7,7 +7,13 @@
   <img alt="Shortcut" src="https://img.shields.io/badge/default_shortcut-Ctrl_%2B_Shift_%2B_D-orange">
 </p>
 
-> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89), [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90) and [#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+
+> **Targeted source alignment — 2026-11-09 ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177)):**
+> the sections changed in this pass were checked against
+> [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46)
+> on `release/v1.2.3`. The review points above remain the baseline for the rest
+> of the page; no runtime tests are claimed.
 
 The Date / Time Picker stores user preferences through standard VBA registry persistence. Settings are loaded into public module-level state, used by the manager and form, and persisted by explicit settings actions.
 
@@ -99,31 +105,25 @@ legacy shared scope.
   <img alt="Compatibility" src="https://img.shields.io/badge/compatibility-stable_keys-blue">
 </p>
 
-Settings are grouped conceptually into areas such as:
+Settings are stored in four registry sections under the effective application
+name:
 
 ```text
-Display
-Behavior
-Features
-Advanced
+Display    FirstDayOfWeek, UseLocalNames, HighlightWeekends
+Behavior   AllowOutsideMonth, CloseAfterSelection, ClockMode, SizeMode
+Features   ShowRightClick, ShowGridIcon, EnableKeyboardShortcut
+Advanced   UseWinAPI, HolidayCallback
 ```
 
-Typical keys include:
+The four `Behavior` values are always written there. When one is missing from
+`Behavior`, the loader falls back to the legacy `Display` location before using
+the default.
 
-```text
-FirstDayOfWeek
-UseLocalNames
-AllowOutsideMonth
-HighlightWeekends
-CloseAfterSelection
-ClockMode
-SizeMode
-ShowRightClick
-ShowGridIcon
-EnableKeyboardShortcut
-UseWinAPI
-HolidayCallback
-```
+The groups below follow the settings panel's **Display**, **Behavior** and
+**Integration** tabs, not the registry sections. The Display tab carries the live
+clock and compact layout checkboxes, whose values (`ClockMode`, `SizeMode`) are
+stored under `Behavior`; Integration values are stored under `Features` and
+`Advanced`. The keyboard shortcut and the holiday callback have no panel control.
 
 ---
 
@@ -189,7 +189,7 @@ Integration settings control how the picker is launched and styled:
 
 - 🖱️ **Right-click menu** — adds/removes context-menu launch entry
 - 📌 **In-grid icon** — shows a contextual worksheet icon near eligible cells
-- ⌨️ **Keyboard shortcut** — `Ctrl + Shift + D`
+- ⌨️ **Keyboard shortcut** — `Ctrl + Shift + D`, on by default; no panel checkbox, set in code
 - 🪟 **WinAPI styling** — optional Windows-specific title-bar styling
 
 Important routines:
@@ -309,7 +309,7 @@ M_Settings_Load
 
 <p align="left">
   <img alt="Shortcut" src="https://img.shields.io/badge/shortcut-Ctrl_%2B_Shift_%2B_D-217346">
-  <img alt="Opt-in" src="https://img.shields.io/badge/binding-explicit_opt--in-blue">
+  <img alt="Default" src="https://img.shields.io/badge/binding-on_by_default-blue">
 </p>
 
 The default global launch shortcut is:
@@ -318,13 +318,26 @@ The default global launch shortcut is:
 Ctrl + Shift + D
 ```
 
-The shortcut is bound **only** when the setting is enabled. Disabling the
-right-click entry and the in-grid icon does not enable it.
+The shortcut is bound when the setting is enabled, which is the default.
+Disabling the right-click entry and the in-grid icon has no effect on it.
 
 ```text
-keyboard enabled explicitly   the DatePicker may bind Ctrl + Shift + D
+keyboard enabled (default)    the DatePicker binds Ctrl + Shift + D
 keyboard disabled             it never binds, whatever else is disabled
 ```
+
+The shortcut is **on by default** (`DP_DEFAULT_ENABLE_KEYBOARD = True`). The
+settings panel has no checkbox for it; to turn it off, call:
+
+```vb
+M_Settings_SetEnableKeyboardShortcut False
+```
+
+This saves `EnableKeyboardShortcut` under the `Features` registry section, so the
+choice survives later sessions, and immediately restores `Ctrl + Shift + D` to
+Excel's default handling. `M_Settings_SetEnableKeyboardShortcut True` binds it
+again. The setter does not check runtime ownership and the binding is
+session-wide, so call it from the copy that owns the runtime.
 
 An earlier release forced the setting on when both other access paths were
 disabled, to avoid a configuration with no entry point. `Application.OnKey` is a

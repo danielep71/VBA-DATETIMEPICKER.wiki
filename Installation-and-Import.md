@@ -8,7 +8,16 @@
   <img alt="Ribbon" src="https://img.shields.io/badge/RibbonX-Optional-orange">
 </p>
 
-> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89) and [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+> **Applies to:** `v1.2.3` &nbsp;·&nbsp; **Reviewed commit:** [`69a94d0`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/69a94d0a00d35f33bcb0ace7ca98a6b6399d94f2) for the sections changed by [#88](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/88), [#89](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/89), [#90](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/90) and [#114](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/114); the rest of the page is unchanged since [`029d3d4`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/029d3d4a2fd33413009852b69c2602e03602a621)
+
+> **Targeted source alignment — 2026-11-09 ([#177](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/177)):**
+> the sections changed in this pass were checked against
+> [`7c54f9b`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/7c54f9b2720e3204411251f406936bb86a596e46)
+> on `release/v1.2.3`. The review points above remain the baseline for the rest
+> of the page; no runtime tests are claimed.
+
+> **Follow-up alignment — 2026-11-14:** the sections changed in this pass were
+> checked against [`15bd6c5`](https://github.com/danielep71/VBA-DATETIMEPICKER/commit/15bd6c5b7fcb0bad244211875caefa29f8c4f42e) on `release/v1.2.3`.
 
 This page explains how to import the Date / Time Picker into an Excel VBA project and preserve the source layout cleanly in GitHub.
 
@@ -40,12 +49,15 @@ VBA-DATETIMEPICKER/
 │     └─ images/                 # DP_GridIcon_64, reset, demo
 ├─ test/
 │  └─ M_cDP_Test.bas             # regression pack
+├─ tools/                        # repository checks and diagnostic tooling (Python)
 ├─ demo/
 │  ├─ M_DEMO_BUILDER.bas         # builds the demo workbook from source
 │  └─ M_DP_DEMO.bas
 ├─ dist/
 │  └─ README.md                  # points to the Releases page
 ├─ docs/
+│  ├─ BUG_REPORT_DETAILS.md
+│  ├─ FEATURE_REQUEST_DETAILS.md
 │  └─ RELEASE_CERTIFICATION_TEMPLATE.md
 ├─ assets/
 ├─ images/
@@ -56,7 +68,10 @@ VBA-DATETIMEPICKER/
 ├─ .editorconfig
 ├─ .gitattributes                # line-ending policy — see below
 ├─ .gitignore
-├─ VERSION                       # release-candidate version marker
+├─ .nojekyll
+├─ index.html                    # project landing page
+├─ pyproject.toml                # settings for the Python tooling checks
+├─ VERSION                       # authoritative current project version
 ├─ README.md
 ├─ INSTALLATION.md
 ├─ CONTRIBUTING.md
@@ -64,7 +79,8 @@ VBA-DATETIMEPICKER/
 ├─ CHANGELOG.md
 ├─ SECURITY.md
 ├─ CODE_OF_CONDUCT.md
-└─ LICENSE
+├─ LICENSE
+└─ NOTICE
 ```
 
 > [!CAUTION]
@@ -145,7 +161,7 @@ Then select each exported source file.
 
 For end users who want the picker available across Excel without importing the source, install the packaged add-in instead:
 
-1. Download the `.xlam` asset from the [latest release](https://github.com/danielep71/VBA-DATETIMEPICKER/releases/latest). The filename carries the version, for example `DATETIMEPICKER.v1.2.1.xlam`, so take the exact name from the Release page rather than assuming it.
+1. Download the `.xlam` asset from the [latest release](https://github.com/danielep71/VBA-DATETIMEPICKER/releases/latest). The filename carries the version as `DATETIMEPICKER.vX.Y.Z.xlam` — for the current release, `DATETIMEPICKER.v1.2.2.xlam` — so take the exact name from the Release page rather than assuming it.
 2. Verify its SHA-256 against the value published on that release **before** enabling macros:
 
    ~~~text
@@ -156,7 +172,7 @@ For end users who want the picker available across Excel without importing the s
 3. Right-click the file → **Properties** → tick **Unblock** → **OK** (clears the downloaded-from-internet block that otherwise prevents macros from running).
 4. In Excel: **File → Options → Add-ins → Manage: Excel Add-ins → Go… → Browse…**, select the `.xlam`, and tick it in the list.
 5. Close and reopen Excel so the add-in loads in a clean session.
-6. The picker is then available through its Ribbon button, right-click entry, and `Ctrl + Shift + D` in every workbook.
+6. The picker is then available through its Ribbon button, right-click entry, and `Ctrl + Shift + D` in every workbook. The shortcut is on by default; to turn it off, run `M_Settings_SetEnableKeyboardShortcut False` (the settings panel has no checkbox for it).
 
 To remove it, clear the checkbox in the same dialog **and** delete the file.
 Clearing the checkbox alone leaves it registered for re-enabling; deleting the
@@ -186,6 +202,15 @@ claims a **provider lease**; a second copy is refused with an explanation and
 registers nothing. A refused copy also cannot tear the owner down — `DP_Stop` and
 `DP_RepairRuntime` decline unless the caller can prove it owns the lease.
 
+One narrow path covers a lease that vanished from under its owner. When
+`DP_Stop` runs, or the user right-clicks a cell, a copy that still holds its
+ownership token but finds no lease at all reclaims the free lease silently, then
+stops as the owner or, when the setting is enabled, restores its right-click
+entry. A lease held by another copy is never taken. A `DP_Stop` that still
+cannot prove ownership touches nothing, shows no message and writes one line to
+the Immediate window
+([#113](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/113)).
+
 The lease lives for the Excel process. Closing the owning workbook releases it;
 so does closing Excel.
 
@@ -195,14 +220,18 @@ A copy from before `v1.2.0` has no lease code. It registers unconditionally and
 never checks whether another copy owns the session:
 
 ```text
-two lease-participating copies    second copy refused, owner protected
+two v1.2.1-or-later copies        second copy refused on every entry path
+v1.2.1-or-later + v1.2.0 copy     v1.2.0 checks the lease only in DP_Start
 participating + pre-v1.2.0 copy   no protection in either direction
 ```
 
-`v1.2.0` is the protocol boundary: the lease did not exist before it, so any copy
-from that release onward participates and anything older does not. A released
-build cannot be given a check it never had. If you run more than one copy, make
-sure every one of them is `v1.2.0` or later.
+`v1.2.0` introduced the lease, but only `DP_Start` checked it: a refused
+`v1.2.0` copy could still register shared state through another entry path and
+remove the owner's at its own teardown
+([#37](https://github.com/danielep71/VBA-DATETIMEPICKER/issues/37)). Every entry path checks the
+lease from `v1.2.1`. A released build cannot be given a check it never had, so
+if you run more than one copy, make sure every one of them is `v1.2.1` or
+later.
 
 ### Recovering a stranded lease
 
@@ -391,7 +420,7 @@ releases the provider lease, and it forces `Application.EnableEvents` back to
 
 This is exactly the situation the source-import path is built for.
 
-**Recommended:** use the **source-import path** (Option 1 above) when registering
+**Recommended:** use the **source-import path** (see **Import order** above) when registering
 an add-in is unavailable. It avoids add-in registration, but still requires the
 complete source set, supported host/references, and permission to edit and run
 the VBA project. Macro permission alone does not establish those prerequisites.
