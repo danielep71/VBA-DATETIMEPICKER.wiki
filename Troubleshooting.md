@@ -351,7 +351,7 @@ Likely causes:
 
 - RibbonX `onAction` name does not exactly match the public VBA procedure
 - Callback is not in a standard module
-- Workbook/add-in does not include the expected RibbonX `customUI/customUI.xml`, its `_rels` part or its images
+- Workbook/add-in does not include the expected RibbonX `customUI/customUI.xml`, its `_rels` part or its images, or the package's root relationship (`_rels/.rels`) does not point at `customUI/customUI.xml` with the Office 2007 extensibility type
 - Office object library / `IRibbonControl` signature mismatch
 
 Fix:

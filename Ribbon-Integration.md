@@ -110,6 +110,14 @@ Three things about it are deliberate and easy to get wrong when adapting it:
   resources** workflow fails when an id has no mapping or a mapped file is
   missing.
 
+  Copying the folder is not enough on its own. The package's root relationship
+  part, `_rels/.rels`, must point at `customUI/customUI.xml` with the Office
+  2007 extensibility type,
+  `http://schemas.microsoft.com/office/2006/relationships/ui/extensibility`;
+  Excel loads no Ribbon part that the package does not reference. Office
+  RibbonX Editor adds that relationship when the part is inserted as an
+  "Office 2007 Custom UI Part" ([`RELEASING.md` §7](https://github.com/danielep71/VBA-DATETIMEPICKER/blob/main/RELEASING.md#7-build-release-artifacts)).
+
 If you are building your own layout, only the `onAction` names are fixed.
 Everything else — tab, group, labels, images, structure — is yours to choose.
 

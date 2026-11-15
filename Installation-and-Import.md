@@ -121,7 +121,7 @@ A safe import order is:
 6. Import `M_DP_DEMO.bas` and `M_DEMO_BUILDER.bas`
 7. Compile the VBA project
 8. Add workbook lifecycle hooks
-9. Copy `src/ribbon/` into the package's `customUI/` folder if Ribbon buttons are required (XML, `_rels` and `images`)
+9. Copy `src/ribbon/` into the package's `customUI/` folder if Ribbon buttons are required (XML, `_rels` and `images`), and point the package's root relationship at `customUI/customUI.xml` with the Office 2007 extensibility type (see [RELEASING.md](https://github.com/danielep71/VBA-DATETIMEPICKER/blob/main/RELEASING.md#7-build-release-artifacts))
 10. Run `DP_Start`
 
 > [!IMPORTANT]
