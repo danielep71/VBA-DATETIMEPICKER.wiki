@@ -1,6 +1,7 @@
 ## 📅 VBA-DATETIMEPICKER
 
 - 🏠 [Home](Home)
+- 📗 [User Manual](https://github.com/danielep71/VBA-DATETIMEPICKER/blob/main/docs/USER_MANUAL.md)
 - 🚀 [Getting Started](Getting-Started)
 - 📦 [Installation and Import](Installation-and-Import)
 - 🔁 [Workbook Lifecycle](Workbook-Lifecycle)

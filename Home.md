@@ -40,6 +40,12 @@
 
 This wiki is the extended technical companion to the repository `README.md`. It documents how the Date / Time Picker is structured, installed, started, configured, maintained, tested, and safely embedded into real Excel workbooks.
 
+> [!TIP]
+> **Using the picker rather than building with it?** Read the
+> [User Manual](https://github.com/danielep71/VBA-DATETIMEPICKER/blob/main/docs/USER_MANUAL.md). It explains, without VBA, how to open the
+> picker, pick dates and times, what gets written where, the settings and
+> troubleshooting. From `v1.2.3` each release also publishes it as a PDF.
+
 The repository is intentionally more than a UserForm. It contains a small runtime framework composed of:
 
 - 🧭 **`M_DatePicker.bas`** — public API, settings, write-back logic, context menu, keyboard shortcut, grid icon, timer, and WinAPI helpers
