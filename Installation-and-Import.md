@@ -59,8 +59,7 @@ VBA-DATETIMEPICKER/
 │  ├─ BUG_REPORT_DETAILS.md
 │  ├─ FEATURE_REQUEST_DETAILS.md
 │  └─ RELEASE_CERTIFICATION_TEMPLATE.md
-├─ assets/
-├─ images/
+├─ assets/                       # screenshots, artwork, social preview (SVG source + PNG)
 ├─ .github/
 │  ├─ ISSUE_TEMPLATE/
 │  ├─ PULL_REQUEST_TEMPLATE.md
